@@ -12,6 +12,11 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         
+        {{-- PWA Meta Tags --}}
+        <meta name="theme-color" content="#2563eb">
+        <link rel="apple-touch-icon" href="/icons/icon-192x192.png">
+        <link rel="manifest" href="/manifest.json">
+        
         {{-- 1. أضف هذا السطر هنا --}}
         @livewireStyles
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -37,7 +42,13 @@
             </main>
         </div>
 
-        {{-- 2. أضف هذا السطر هنا قبل إغلاق body --}}
-        @livewireScripts
+        {{-- PWA Service Worker Registration --}}
+        <script>
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('/sw.js');
+                });
+            }
+        </script>
     </body>
 </html>

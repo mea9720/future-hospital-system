@@ -11,6 +11,8 @@
         <link href="https://fonts.bunny.net/css?family=alexandria:400,500,700&display=swap" rel="stylesheet" />
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        <link rel="manifest" href="/manifest.json">
+        <meta name="theme-color" content="#2563eb">
 
         {{-- 1. إضافة الأنماط الخاصة بـ Livewire --}}
         @livewireStyles
@@ -44,7 +46,13 @@
             </div>
         </div>
 
-        {{-- 2. إضافة محرك الجافاسكريبت لـ Livewire - بدونه لن تعمل الأزرار --}}
-        @livewireScripts
+        {{-- PWA Service Worker Registration --}}
+        <script>
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('/sw.js');
+                });
+            }
+        </script>
     </body>
 </html>
