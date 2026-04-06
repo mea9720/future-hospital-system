@@ -42,6 +42,12 @@ class PatientManager extends Component
     public function render()
     {
         $patients = Patient::query()
+            // إذا كان المستخدم دكتور، يرى فقط مرضاه الذين حجزوا عنده مسبقاً
+            ->when(auth()->user()->role === 'doctor', function($query) {
+                $query->whereHas('appointments', function($q) {
+                    $q->where('doctor_id', auth()->id());
+                });
+            })
             ->when($this->search, function ($query) {
                 $query->where(function($q) {
                     $q->where('name', 'like', '%' . $this->search . '%')

@@ -19,8 +19,10 @@ class ManageStaff extends Component
     public function render()
     {
         return view('livewire.doctor.manage-staff', [
-            // جلب قائمة المستخدمين الذين رتبتهم ممرضة فقط
-            'nurses' => User::where('role', 'nurse')->get()
+            // جلب الممرضات التابعات لهذا الطبيب فقط لضمان الخصوصية
+            'nurses' => User::where('role', 'nurse')
+                            ->where('doctor_id', auth()->id())
+                            ->get()
         ]);
     }
 
@@ -38,17 +40,18 @@ class ManageStaff extends Component
             'password.min' => 'كلمة المرور يجب أن تكون 6 أحرف على الأقل',
         ]);
 
-        // 2. إنشاء الحساب في قاعدة البيانات
+        // 2. إنشاء الحساب وربطه بالطبيب الحالي
         User::create([
             'name' => $this->name,
             'email' => $this->email,
             'password' => Hash::make($this->password),
-            'role' => 'nurse', // تعيين الرتبة ممرضة
+            'role' => 'nurse',
+            'doctor_id' => auth()->id(), // ربط الممرضة بهذا الدكتور
         ]);
 
         // 3. تصفير الحقول وإرسال رسالة نجاح
         $this->reset(['name', 'email', 'password']);
-        session()->flash('success', 'تم إنشاء حساب الممرضة بنجاح، يمكنها الآن تسجيل الدخول.');
+        session()->flash('success', 'تم إنشاء حساب الممرضة وربطها بعيادتك بنجاح.');
     }
 
     // دالة اختيارية لحذف ممرضة
