@@ -1,0 +1,91 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+// استيراد المكونات
+use App\Livewire\Patient\BookingSystem;
+use App\Livewire\Doctor\ControlPanel;
+use App\Livewire\Doctor\ManageStaff;
+use App\Livewire\Nurse\ScheduleManager;
+use App\Livewire\Display\PublicScreen;
+use App\Livewire\PatientManager;
+use App\Livewire\TestClick;
+use App\Livewire\Admin\Dashboard as AdminDashboard;
+use App\Livewire\Admin\ManageStaff as AdminStaff;
+
+/*
+|--------------------------------------------------------------------------
+| المسارات العامة (Public Routes)
+|--------------------------------------------------------------------------
+*/
+Route::get('/', function () {
+    $doctors = \App\Models\User::where('role', 'doctor')->get();
+    return view('welcome', compact('doctors'));
+});
+
+Route::get('/screen/{doctorId}', PublicScreen::class)->name('public.screen');
+Route::get('/test-livewire', TestClick::class);
+
+/*
+|--------------------------------------------------------------------------
+| المسارات المحمية (Protected Routes)
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'verified'])->group(function () {
+    
+    // الملف الشخصي متاح للجميع
+    Route::view('profile', 'profile')->name('profile');
+
+    // توجيه المستخدم للوحة التحكم المناسبة بناءً على دوره
+    Route::get('/dashboard', function () {
+        if (auth()->user()->role === 'admin') {
+            return redirect()->route('admin.dashboard');
+        }
+        if (auth()->user()->role === 'doctor') {
+            return redirect()->route('doctor.dashboard');
+        }
+        if (auth()->user()->role === 'nurse') {
+            return redirect()->route('nurse.schedule');
+        }
+        // الافتراضي للمريض هو الدخول للوحة المرضى
+        return redirect()->route('patient.dashboard');
+    })->name('dashboard');
+
+    /*
+    |--- مسارات المريض (Patient Only) ---
+    */
+    Route::middleware(['role:patient'])->group(function () {
+        Route::get('/patient/dashboard', \App\Livewire\Patient\Dashboard::class)->name('patient.dashboard');
+        Route::get('/book', BookingSystem::class)->name('book');
+    });
+
+    /*
+    |--- مسارات المدير (Admin Only) ---
+    */
+    Route::middleware(['role:admin'])->group(function () {
+        Route::get('/admin/dashboard', AdminDashboard::class)->name('admin.dashboard');
+        Route::get('/admin/manage-staff', AdminStaff::class)->name('admin.staff');
+    });
+
+    /*
+    |--- مسارات الطبيب (Doctor Only) ---
+    */
+    Route::middleware(['role:doctor'])->group(function () {
+        Route::get('/doctor/dashboard', ControlPanel::class)->name('doctor.dashboard');
+        Route::get('/doctor/staff', ManageStaff::class)->name('doctor.staff');
+        Route::get('/doctor/manage-staff', ManageStaff::class)->name('doctor.manage-staff');
+        Route::get('/doctor/schedule', ScheduleManager::class)->name('doctor.schedule');
+        Route::get('/doctor/patients', PatientManager::class)->name('doctor.patients');
+        });
+
+    /*
+    |--- مسارات الممرضة (Nurse Only) ---
+    */
+    Route::middleware(['role:nurse'])->group(function () {
+        // تم تغيير الاسم هنا من schedules إلى schedule ليتطابق مع ملف navigation.blade.php
+        Route::get('/nurse/schedules', ScheduleManager::class)->name('nurse.schedule');
+        Route::get('/nurse/patients', PatientManager::class)->name('nurse.patients');
+    });
+});
+
+require __DIR__.'/auth.php';

@@ -1,0 +1,189 @@
+<?php
+
+namespace App\Livewire\Patient;
+
+use Livewire\Component;
+use App\Models\Appointment;
+use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Layout;
+
+class BookingSystem extends Component
+{
+    public function mount()
+    {
+        if (Auth::check() && Auth::user()->role === 'patient') {
+            $user = Auth::user();
+            $parts = explode(' ', $user->name, 2);
+            $this->name = $parts[0] ?? '';
+            $this->surname = $parts[1] ?? '';
+            $this->phone = str_replace('+963', '', $user->phone);
+        }
+    }
+
+    // مسار الحجز
+    public $step = 1; // 1: التخصص, 2: الطبيب, 3: الموعد
+    public $selectedSpecialization = null;
+    public $selectedDoctorIdToBook = null;
+
+    // بيانات الحجز
+    public $name;
+    public $surname;
+    public $phone;
+    public $selectedAppointmentId;
+
+    // متغيرات التذكرة والنجاح
+    public $showTicket = false;
+    public $lastBookedAppointment;
+
+    // رسائل الخطأ بالعربية
+    protected $messages = [
+        'name.required' => 'يرجى إدخال الاسم الأول.',
+        'name.min' => 'الاسم يجب أن يكون حرفين على الأقل.',
+        'surname.required' => 'يرجى إدخال اللقب.',
+        'surname.min' => 'اللقب يجب أن يكون حرفين على الأقل.',
+        'phone.required' => 'رقم الهاتف مطلوب.',
+        'phone.numeric' => 'رقم الهاتف يجب أن يحتوي على أرقام فقط.',
+    ];
+
+    #[Layout('layouts.app')] 
+    public function render()
+    {
+        $specializations = [];
+        $doctors = [];
+        $availableAppointments = [];
+
+        if ($this->step === 1) {
+            $specializations = User::where('role', 'doctor')
+                ->select('specialization')
+                ->whereNotNull('specialization')
+                ->where('specialization', '!=', '')
+                ->distinct()
+                ->pluck('specialization');
+        } elseif ($this->step === 2) {
+            $doctors = User::where('role', 'doctor')
+                ->where('specialization', $this->selectedSpecialization)
+                ->get();
+        } elseif ($this->step === 3) {
+            $availableAppointments = Appointment::with('doctor')
+                ->where('status', 'available')
+                ->where('doctor_id', $this->selectedDoctorIdToBook)
+                ->where('appointment_time', '>', now())
+                ->orderBy('appointment_time')
+                ->get()
+                ->groupBy(function($app) {
+                    return Carbon::parse($app->appointment_time)->format('Y-m-d');
+                });
+        }
+
+        return view('livewire.patient.booking-system', [
+            'specializations' => $specializations,
+            'doctors' => $doctors,
+            'availableAppointments' => $availableAppointments,
+        ]);
+    }
+
+    public function selectSpecialization($specialization)
+    {
+        $this->selectedSpecialization = $specialization;
+        $this->step = 2;
+    }
+
+    public function selectDoctor($doctorId)
+    {
+        $this->selectedDoctorIdToBook = $doctorId;
+        $this->step = 3;
+    }
+
+    public function goBack()
+    {
+        if ($this->step > 1) {
+            $this->step--;
+            if ($this->step === 1) {
+                $this->selectedSpecialization = null;
+                $this->selectedDoctorIdToBook = null;
+            } elseif ($this->step === 2) {
+                $this->selectedDoctorIdToBook = null;
+                $this->selectedAppointmentId = null;
+            }
+        }
+    }
+
+    public function selectAppointment($id)
+    {
+        $id = (int) $id;
+        $exists = Appointment::where('id', $id)->where('status', 'available')->exists();
+
+        if ($exists) {
+            $this->selectedAppointmentId = $id;
+            $this->resetValidation();
+        } else {
+            session()->flash('error', 'عذراً، هذا الموعد لم يعد متاحاً للاختيار.');
+        }
+    }
+
+    public function bookAppointment()
+    {
+        $isAuthPatient = Auth::check() && Auth::user()->role === 'patient';
+
+        if (! $isAuthPatient) {
+            $this->validate([
+                'name' => 'required|min:2',
+                'surname' => 'required|min:2',
+                'phone' => 'required|numeric',
+            ]);
+        }
+
+        $appointment = Appointment::where('id', $this->selectedAppointmentId)
+                                  ->where('status', 'available')
+                                  ->first();
+
+        if ($appointment) {
+            // حل مشكلة مفتاح foreign key
+            $fullPhone = $isAuthPatient ? Auth::user()->phone : '+963' . ltrim($this->phone, '0');
+            $fullName = $isAuthPatient ? Auth::user()->name : $this->name . ' ' . $this->surname;
+
+            $patient = \App\Models\Patient::firstOrCreate(
+                ['phone' => $fullPhone],
+                ['name' => $fullName]
+            );
+
+            // حساب رقم الدور اليومي للطبيب
+            $appointmentDay = Carbon::parse($appointment->appointment_time)->toDateString();
+            $lastQueueNumber = Appointment::where('doctor_id', $appointment->doctor_id)
+                ->whereDate('appointment_time', $appointmentDay)
+                ->whereNotNull('queue_number')
+                ->max('queue_number') ?? 0;
+
+            $nextQueueNumber = $lastQueueNumber + 1;
+
+            $appointment->update([
+                'patient_id'      => $patient->id,
+                'patient_name'    => $isAuthPatient ? explode(' ', Auth::user()->name)[0] : $this->name,
+                'patient_surname' => $isAuthPatient ? (explode(' ', Auth::user()->name)[1] ?? '') : $this->surname,
+                'patient_phone'   => $fullPhone,
+                'status'          => 'waiting', 
+                'queue_number'    => $nextQueueNumber,
+            ]);
+
+            // تخزين الموعد لتمريره للتذكرة وتفعيل الظهور
+            $this->lastBookedAppointment = $appointment;
+            $this->showTicket = true;
+
+            session()->flash('success', 'تم حجز موعدك بنجاح!');
+            
+            // إعادة تعيين حقول الإدخال وإرجاع الخطوات للبداية (إضافي للتحسين)
+            $this->reset(['name', 'surname', 'phone', 'selectedAppointmentId', 'step', 'selectedSpecialization', 'selectedDoctorIdToBook']);
+        } else {
+            session()->flash('error', 'عذراً، يبدو أن شخصاً آخر قام بحجز هذا الموعد للتو.');
+            $this->selectedAppointmentId = null;
+        }
+    }
+
+    public function closeTicket()
+    {
+        $this->showTicket = false;
+        $this->lastBookedAppointment = null;
+    }
+}

@@ -1,0 +1,110 @@
+<div class="p-6 max-w-7xl mx-auto" dir="rtl">
+    <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800">لوحة تحكم العيادة</h1>
+            <p class="text-gray-500">{{ now()->translatedFormat('l، j F Y') }}</p>
+        </div>
+        
+        <div class="flex gap-3 overflow-x-auto pb-2 w-full md:w-auto">
+            <div class="bg-blue-50 p-4 rounded-2xl border border-blue-100 text-center min-w-[120px] flex-1">
+                <span class="block text-blue-600 font-bold text-xl">{{ $stats['total_booked'] }}</span>
+                <span class="text-xs text-blue-400">إجمالي الحجوزات</span>
+            </div>
+
+            <div class="bg-green-50 p-4 rounded-2xl border border-green-100 text-center min-w-[120px] flex-1">
+                <span class="block text-green-600 font-bold text-xl">{{ $stats['completed'] }}</span>
+                <span class="text-xs text-green-400">تم فحصهم</span>
+            </div>
+
+            <div class="bg-red-50 p-4 rounded-2xl border border-red-100 text-center min-w-[120px] flex-1 ring-2 ring-red-200">
+                <span class="block text-red-600 font-bold text-xl">{{ $stats['remaining'] }}</span>
+                <span class="text-xs text-red-400">المتبقي حالياً</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="lg:col-span-1">
+            <div class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-3xl p-6 text-white shadow-xl shadow-blue-200 sticky top-6">
+                <h3 class="text-blue-100 text-sm font-medium mb-6 flex items-center gap-2">
+                    <span class="w-2 h-2 bg-red-400 rounded-full animate-pulse"></span>
+                    قيد الفحص الآن
+                </h3>
+                
+                @if($currentPatient)
+                    <div class="space-y-4">
+                        <div class="text-2xl font-bold">{{ $currentPatient->patient_name }} {{ $currentPatient->patient_surname }}</div>
+                        <div class="flex flex-col gap-1">
+                            <span class="text-blue-200 text-sm italic font-mono">وقت الموعد الرسمي: {{ \Carbon\Carbon::parse($currentPatient->appointment_time)->format('H:i') }}</span>
+                            <div class="flex items-center gap-2 mt-2">
+                                <span class="text-blue-100 text-xs bg-blue-500/30 w-fit px-2 py-0.5 rounded">رقم المعرف الأساسي: #{{ $currentPatient->id }}</span>
+                                <span class="text-white text-xs bg-emerald-500 px-3 py-0.5 rounded-full font-black animate-pulse shadow-lg">رقم الدور اليومي: {{ $currentPatient->queue_number }}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="pt-4">
+                            <label class="block text-sm font-bold text-blue-100 mb-2">الملاحظات الطبية (اختياري)</label>
+                            <textarea wire:model="medical_notes" rows="4" class="w-full bg-blue-800/50 border border-blue-400/30 rounded-xl p-3 text-white placeholder-blue-300/50 focus:ring-2 focus:ring-blue-300 outline-none transition-all" placeholder="اكتب التشخيص أو الوصفة الطبية أو أي ملاحظات هنا..."></textarea>
+                            <p class="text-[10px] mt-1 text-blue-200 opacity-80">ستحفظ هذه الملاحظة في السجل الخاص بالمريض للرجوع إليها لاحقاً.</p>
+                        </div>
+
+                        <div class="pt-4 border-t border-blue-500/30">
+                            <button wire:click="finishExamination({{ $currentPatient->id }})" 
+                                class="w-full bg-white text-blue-700 py-3 rounded-xl font-bold hover:bg-blue-50 transition shadow-lg flex justify-center items-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                إنهاء الكشف وحفظ السجل
+                            </button>
+                        </div>
+                    </div>
+                @else
+                    <div class="py-12 text-center text-blue-200 italic text-sm border-2 border-dashed border-blue-400/30 rounded-2xl">
+                        لا يوجد مريض قيد الفحص
+                        <p class="text-[10px] mt-2 opacity-70">قم باستدعاء مريض من القائمة لبدء العمل</p>
+                    </div>
+                @endif
+            </div>
+        </div>
+
+        <div class="lg:col-span-2 bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="p-6 border-b border-gray-50 flex justify-between items-center bg-gray-50/50">
+                <h3 class="font-bold text-gray-700 flex items-center gap-2">
+                    قائمة الانتظار القادمة
+                    <span class="bg-gray-200 text-gray-600 text-[10px] px-2 py-0.5 rounded-full">{{ count($waitingList) }} مريض</span>
+                </h3>
+            </div>
+            
+            <div class="divide-y divide-gray-50 max-h-[600px] overflow-y-auto custom-scrollbar text-right">
+    @forelse($waitingList as $patient)
+        {{-- إضافة wire:key هنا هو السر الذي سيجعل الزر يعمل --}}
+        <div wire:key="patient-{{ $patient->id }}" class="p-6 flex flex-col sm:flex-row items-center justify-between hover:bg-blue-50/30 transition gap-4">
+            <div class="flex items-center gap-4 w-full sm:w-auto">
+                <div class="w-14 h-14 bg-gray-100 rounded-2xl flex items-center justify-center font-bold text-gray-500 shadow-inner">
+                    {{ \Carbon\Carbon::parse($patient->appointment_time)->format('H:i') }}
+                </div>
+                <div class="text-right">
+                    <div class="font-bold text-gray-800 text-lg leading-tight flex items-center gap-2">
+                        {{ $patient->patient_name }}
+                        <span class="bg-blue-600 text-white text-[10px] px-2 py-0.5 rounded-full font-black">دور: {{ $patient->queue_number }}</span>
+                    </div>
+                    <div class="text-xs text-gray-400 mt-1">هاتف: {{ $patient->patient_phone }}</div>
+                </div>
+            </div>
+            
+            <div class="w-full sm:w-auto">
+                {{-- استدعاء الدالة مع تمرير الـ ID --}}
+                <button wire:click="startExamination({{ $patient->id }})" 
+                    class="w-full sm:w-auto bg-blue-600 text-white px-6 py-2.5 rounded-xl text-sm font-bold hover:bg-blue-700 shadow-md transition-all active:scale-95">
+                    استدعاء المريض
+                </button>
+            </div>
+        </div>
+    @empty
+        <div class="p-20 text-center">
+            <div class="text-4xl mb-4 opacity-20 text-gray-400 font-bold">✓</div>
+            <div class="text-gray-400 italic">انتهت قائمة الانتظار، لا يوجد مرضى متبقون.</div>
+        </div>
+    @endforelse
+</div>
+        </div>
+    </div>
+</div>
