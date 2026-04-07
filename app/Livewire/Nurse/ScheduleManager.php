@@ -40,10 +40,18 @@ class ScheduleManager extends Component
 
     public function mount()
     {
-        // ربط الممرضة بالطبيب المخصص لها
-        $this->selectedDoctorId = auth()->user()->doctor_id;
-        if (!$this->selectedDoctorId) {
-            session()->flash('error', 'حسابك غير مرتبط بأي طبيب. يرجى مراجعة مدير النظام.');
+        $user = auth()->user();
+        
+        // إذا كان المستخدم دكتور، نستخدم المعرف الخاص به
+        if ($user->role === 'doctor') {
+            $this->selectedDoctorId = $user->id;
+        } 
+        // إذا كان ممرض، نأخذ معرف الطبيب المرتبط به
+        else {
+            $this->selectedDoctorId = $user->doctor_id;
+            if (!$this->selectedDoctorId) {
+                session()->flash('error', 'حسابك غير مرتبط بأي طبيب. يرجى مراجعة مدير النظام.');
+            }
         }
         
         $this->date = now()->toDateString();

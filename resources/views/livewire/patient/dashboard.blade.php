@@ -32,21 +32,27 @@
                 @forelse($appointments as $appointment)
                     <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden relative group">
                         
-                        {{-- حالة الموعد --}}
-                        <div class="absolute top-4 left-4 px-3 py-1 text-xs font-bold rounded-full
-                            {{ $appointment->status === 'completed' ? 'bg-emerald-100 text-emerald-700' : '' }}
-                            {{ $appointment->status === 'in_progress' ? 'bg-blue-100 text-blue-700' : '' }}
-                            {{ $appointment->status === 'waiting' ? 'bg-yellow-100 text-yellow-700' : '' }}
-                            {{ $appointment->status === 'cancelled' ? 'bg-red-100 text-red-700' : '' }}
-                            {{ $appointment->status === 'available' ? 'bg-gray-100 text-gray-700' : '' }}
-                        ">
-                            {{ match($appointment->status) {
-                                'completed' => 'مكتمل',
-                                'in_progress' => 'قيد الكشف',
-                                'waiting' => 'قيد الانتظار',
-                                'cancelled' => 'ملغي',
-                                default => 'متاح'
-                            } }}
+                        {{-- حالة الموعد الذكية --}}
+                        @php
+                            $appointmentTime = \Carbon\Carbon::parse($appointment->appointment_time);
+                            $isPast = $appointmentTime->isPast();
+                            $isToday = $appointmentTime->isToday();
+                            $status = $appointment->status;
+                            
+                            $displayStatus = match($status) {
+                                'completed' => ['text' => 'مكتمل', 'class' => 'bg-emerald-100 text-emerald-700'],
+                                'in_progress' => ['text' => 'قيد الكشف', 'class' => 'bg-blue-100 text-blue-700'],
+                                'cancelled' => ['text' => 'ملغي', 'class' => 'bg-red-100 text-red-700'],
+                                'waiting' => ($isPast ? 
+                                    ($isToday ? ['text' => 'متأخر (قيد الانتظار)', 'class' => 'bg-orange-100 text-orange-700 animate-pulse'] 
+                                              : ['text' => 'فات الموعد', 'class' => 'bg-slate-100 text-slate-500'])
+                                    : ['text' => 'قيد الانتظار', 'class' => 'bg-yellow-100 text-yellow-700']),
+                                default => ['text' => 'متاح', 'class' => 'bg-gray-100 text-gray-700'],
+                            };
+                        @endphp
+                        
+                        <div class="absolute top-4 left-4 px-3 py-1 text-[10px] md:text-xs font-black rounded-full shadow-sm {{ $displayStatus['class'] }}">
+                            {{ $displayStatus['text'] }}
                         </div>
 
                         <div class="p-6 border-b border-gray-50 flex items-center gap-4">

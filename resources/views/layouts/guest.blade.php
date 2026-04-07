@@ -7,8 +7,9 @@
 
         <title>{{ config('app.name', 'Laravel') }} - حجز المواعيد</title>
 
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=alexandria:400,500,700&display=swap" rel="stylesheet" />
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         <link rel="manifest" href="/manifest.json">
@@ -18,9 +19,7 @@
         @livewireStyles
 
         <style>
-            body {
-                font-family: 'Alexandria', sans-serif;
-            }
+            [x-cloak] { display: none !important; }
         </style>
     </head>
     <body class="font-sans text-gray-900 antialiased bg-gray-50">

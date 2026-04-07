@@ -76,15 +76,24 @@
             <div class="divide-y divide-gray-50 max-h-[600px] overflow-y-auto custom-scrollbar text-right">
     @forelse($waitingList as $patient)
         {{-- إضافة wire:key هنا هو السر الذي سيجعل الزر يعمل --}}
-        <div wire:key="patient-{{ $patient->id }}" class="p-6 flex flex-col sm:flex-row items-center justify-between hover:bg-blue-50/30 transition gap-4">
+        @php
+            $isLate = \Carbon\Carbon::parse($patient->appointment_time)->isPast();
+        @endphp
+        <div wire:key="patient-{{ $patient->id }}" class="p-6 flex flex-col sm:flex-row items-center justify-between hover:bg-blue-50/30 transition gap-4 {{ $isLate ? 'bg-red-50/50' : '' }}">
             <div class="flex items-center gap-4 w-full sm:w-auto">
-                <div class="w-14 h-14 bg-gray-100 rounded-2xl flex items-center justify-center font-bold text-gray-500 shadow-inner">
-                    {{ \Carbon\Carbon::parse($patient->appointment_time)->format('H:i') }}
+                <div class="w-14 h-14 rounded-2xl flex flex-col items-center justify-center font-bold shadow-inner {{ $isLate ? 'bg-red-100 text-red-600 border border-red-200' : 'bg-gray-100 text-gray-500' }}">
+                    <span class="text-xs">{{ \Carbon\Carbon::parse($patient->appointment_time)->format('H:i') }}</span>
+                    @if($isLate)
+                        <span class="text-[8px] font-black uppercase">متأخر</span>
+                    @endif
                 </div>
                 <div class="text-right">
                     <div class="font-bold text-gray-800 text-lg leading-tight flex items-center gap-2">
                         {{ $patient->patient_name }}
                         <span class="bg-blue-600 text-white text-[10px] px-2 py-0.5 rounded-full font-black">دور: {{ $patient->queue_number }}</span>
+                        @if($isLate)
+                            <span class="bg-red-600 text-white text-[9px] px-2 py-0.5 rounded-full font-black animate-pulse">تجاوز الوقت</span>
+                        @endif
                     </div>
                     <div class="text-xs text-gray-400 mt-1">هاتف: {{ $patient->patient_phone }}</div>
                 </div>

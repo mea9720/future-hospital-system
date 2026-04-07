@@ -27,7 +27,7 @@ new #[Layout('layouts.guest')] class extends Component
             <div class="inline-block p-4 bg-white/10 backdrop-blur-xl rounded-[2.5rem] mb-8 border border-white/20 shadow-2xl">
                 <span class="text-8xl block transform -rotate-12 animate-bounce">🩺</span>
             </div>
-            <h1 class="text-5xl font-black text-white mb-6 leading-tight">نظام إدارة<br>عيادة الأمل الذكي</h1>
+            <h1 class="text-5xl font-black text-white mb-6 leading-tight">نظام إدارة<br>مشفى المستقبل الذكي</h1>
             <p class="text-blue-100 text-xl max-w-md mx-auto leading-relaxed">
                 مرحباً بك في واجهة التحكم. نحن نسهل عليك رعاية أبطالنا الصغار بأحدث التقنيات.
             </p>
@@ -37,9 +37,8 @@ new #[Layout('layouts.guest')] class extends Component
     <div class="w-full lg:w-1/2 bg-gray-50 flex items-center justify-center p-6 md:p-12">
         <div class="w-full max-w-md">
             
-            <div class="lg:hidden text-center mb-8">
-                <span class="text-5xl mb-4 block">👶</span>
-                <h2 class="text-2xl font-black text-blue-600">عيادة الأمل</h2>
+            <div class="lg:hidden text-center mb-8 flex justify-center">
+                <x-application-logo />
             </div>
 
             <div class="bg-white rounded-[2.5rem] shadow-2xl shadow-blue-100/50 p-8 md:p-10 border border-white">
@@ -51,14 +50,19 @@ new #[Layout('layouts.guest')] class extends Component
                 <x-auth-session-status class="mb-6" :status="session('status')" />
 
                 <form wire:submit="login" class="space-y-6">
-                    <div class="space-y-2">
-                        <label class="text-sm font-bold text-gray-600 mr-2">رقم الهاتف (للمرضى) أو البريد (للكادر)</label>
+                    <div class="space-y-3">
+                        <label class="text-sm font-bold text-gray-700 mr-2 flex items-center gap-2">
+                            <span>📱</span>
+                            <span>رقم الهاتف أو البريد الإلكتروني</span>
+                        </label>
                         <div class="relative group">
                             <input wire:model="form.login" type="text" required autofocus
-                                class="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-4 focus:ring-blue-100 transition-all duration-300 placeholder-gray-400 font-medium text-left"
+                                class="w-full px-7 py-5 bg-gray-50 border border-gray-100 rounded-[1.5rem] focus:ring-4 focus:ring-blue-100 focus:bg-white transition-all duration-300 placeholder-gray-400 font-medium text-left"
                                 dir="ltr"
-                                placeholder="9X XXXX XXX  أو  admin@clinic.com">
-                            <span class="absolute left-4 top-1/2 -translate-y-1/2 opacity-0 group-focus-within:opacity-100 transition-opacity">✨</span>
+                                placeholder="9X XXXX XXX  أو  example@mail.com">
+                            <div class="absolute inset-y-0 right-5 flex items-center pointer-events-none opacity-20 group-focus-within:opacity-100 transition-opacity">
+                                🔍
+                            </div>
                         </div>
                         <x-input-error :messages="$errors->get('form.login')" class="mr-2" />
                     </div>
@@ -82,10 +86,20 @@ new #[Layout('layouts.guest')] class extends Component
                         <label for="remember" class="ms-3 text-sm font-medium text-gray-500 cursor-pointer select-none">ابقَ مسجلاً للدخول</label>
                     </div>
 
-                    <button type="submit" 
-                        class="w-full group relative flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white py-5 rounded-2xl font-black text-lg shadow-xl shadow-blue-200 transition-all hover:-translate-y-1 active:scale-[0.98]">
-                        <span>تسجيل الدخول</span>
-                        <svg class="w-6 h-6 mr-2 transition-transform group-hover:-translate-x-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <button type="submit" wire:loading.attr="disabled"
+                        class="w-full group relative flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white py-5 rounded-2xl font-black text-lg shadow-xl shadow-blue-200 transition-all hover:-translate-y-1 active:scale-[0.98] disabled:opacity-80 disabled:cursor-wait">
+                        
+                        <span wire:loading.remove>تسجيل الدخول</span>
+                        
+                        <div wire:loading class="flex items-center gap-2">
+                            <svg class="animate-spin h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
+                              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            <span>جاري التحميل...</span>
+                        </div>
+
+                        <svg wire:loading.remove class="w-6 h-6 mr-2 transition-transform group-hover:-translate-x-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
                         </svg>
                     </button>
@@ -99,7 +113,7 @@ new #[Layout('layouts.guest')] class extends Component
             </div>
 
             <p class="text-center mt-10 text-gray-400 text-sm font-medium">
-                &copy; {{ date('Y') }} عيادة الأمل للأطفال. جميع الحقوق محفوظة.
+                &copy; {{ date('Y') }} مشفى المستقبل للأطفال. جميع الحقوق محفوظة.
             </p>
         </div>
     </div>

@@ -1,7 +1,7 @@
 {
-    "name": "عيادة الأمل الذكية",
-    "short_name": "الأمل",
-    "description": "نظام إدارة العيادة الذكي - حجز مواعيد ومتابعة طبية",
+    "name": "مشفى المستقبل الذكي",
+    "short_name": "المستقبل",
+    "description": "نظام إدارة المشفى الذكي - حجز مواعيد ومتابعة طبية شاملة",
     "start_url": "/",
     "display": "standalone",
     "background_color": "#ffffff",
