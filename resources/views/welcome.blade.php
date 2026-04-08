@@ -6,9 +6,9 @@
     <title>مشفى المستقبل الذكي - رعاية طبية متكاملة</title>
     
     <!-- Favicon / Site Icon -->
-    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
-    <link rel="shortcut icon" href="{{ asset('images/logo.png') }}">
-    <link rel="apple-touch-icon" href="{{ asset('images/logo.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo.png?v=2') }}">
+    <link rel="shortcut icon" href="{{ asset('images/logo.png?v=2') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo.png?v=2') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
