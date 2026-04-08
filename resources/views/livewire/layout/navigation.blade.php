@@ -41,6 +41,16 @@ new class extends Component
                                  {{ __('سجل المرضى') }}
                             </x-nav-link>
                         @endif
+                        
+                        {{-- روابط المدير (Admin) --}}
+                        @if(auth()->user()->role === 'admin')
+                            <x-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')" wire:navigate>
+                                {{ __('لوحة إدارة المشفى') }}
+                            </x-nav-link>
+                            <x-nav-link :href="route('admin.staff')" :active="request()->routeIs('admin.staff')" wire:navigate>
+                                {{ __('إدارة الموظفين') }}
+                            </x-nav-link>
+                        @endif
 
                         {{-- روابط الممرض فقط --}}
                         @if(auth()->user()->role === 'nurse')
@@ -126,6 +136,15 @@ new class extends Component
                 @if(auth()->user()->role === 'nurse')
                     <x-responsive-nav-link :href="route('nurse.schedule')" :active="request()->routeIs('nurse.schedule')" wire:navigate>
                         {{ __('إدارة المواعيد') }}
+                    </x-responsive-nav-link>
+                @endif
+
+                @if(auth()->user()->role === 'admin')
+                    <x-responsive-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')" wire:navigate>
+                        {{ __('لوحة إدارة المشفى') }}
+                    </x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('admin.staff')" :active="request()->routeIs('admin.staff')" wire:navigate>
+                        {{ __('إدارة الموظفين') }}
                     </x-responsive-nav-link>
                 @endif
                 @if(auth()->user()->role === 'patient')
