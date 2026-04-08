@@ -26,7 +26,7 @@ new #[Layout('layouts.guest')] class extends Component
         ];
 
         if ($this->registrationMethod === 'email') {
-            $rules['email'] = ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class];
+            $rules['email'] = ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class, 'regex:/^.+@gmail\.com$/i'];
         } else {
             $rules['phone'] = ['required', 'string', 'regex:/^[0-9]{9}$/'];
         }
@@ -35,6 +35,7 @@ new #[Layout('layouts.guest')] class extends Component
             'name.required' => 'الاسم مطلوب.',
             'email.required' => 'البريد الإلكتروني مطلوب.',
             'email.unique' => 'هذا البريد مسجل مسبقاً لدينا.',
+            'email.regex' => 'عذراً، يجب تسجيل الحساب باستخدام بريد Gmail فقط (example@gmail.com).',
             'phone.required' => 'رقم الهاتف مطلوب.',
             'phone.regex' => 'رقم الهاتف يجب أن يتكون من 9 أرقام فقط.',
             'password.required' => 'كلمة المرور مطلوبة.',
