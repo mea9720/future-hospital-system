@@ -62,6 +62,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     */
     Route::middleware(['role:super_admin'])->group(function () {
         Route::get('/super-admin/hospitals', \App\Livewire\SuperAdmin\HospitalManager::class)->name('super.hospitals');
+        Route::get('/super-admin/admins', \App\Livewire\SuperAdmin\AdminManager::class)->name('super.admins');
     });
 
     /*

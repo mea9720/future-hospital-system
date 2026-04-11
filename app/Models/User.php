@@ -40,6 +40,7 @@ class User extends Authenticatable
         'rating',
         'reviews_count',
         'experience_years',
+        'is_active',
     ];
 
     /**

@@ -78,7 +78,7 @@
                         </div>
 
                         <div class="mt-auto space-y-3">
-                            <button class="w-full py-4 bg-slate-900 text-white rounded-2xl font-black text-sm hover:bg-slate-800 transition-all flex items-center justify-center gap-2">
+                            <button wire:click="viewStats({{ $hospital->id }})" class="w-full py-4 bg-slate-900 text-white rounded-2xl font-black text-sm hover:bg-slate-800 transition-all flex items-center justify-center gap-2">
                                 <span>إحصائيات المشفى</span>
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 002 2h2a2 2 0 002-2"/></svg>
                             </button>
@@ -88,6 +88,57 @@
             @endforeach
         </div>
     </div>
+
+    {{-- Detailed Stats Modal --}}
+    @if($showStatsModal && $selectedHospitalStats)
+        <div class="fixed inset-0 z-[110] overflow-y-auto px-4">
+            <div class="flex items-center justify-center min-h-screen">
+                <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-md transition-opacity" wire:click="$set('showStatsModal', false)"></div>
+
+                <div class="bg-white rounded-[3rem] p-10 w-full max-w-2xl relative z-10 shadow-2xl animate-in zoom-in-95 duration-300">
+                    <div class="flex justify-between items-center mb-10">
+                        <div>
+                            <h2 class="text-3xl font-black text-slate-900">{{ $selectedHospitalStats['name'] }}</h2>
+                            <p class="text-slate-500 font-bold mt-1">التقرير الإحصائي التفصيلي للمنشأة</p>
+                        </div>
+                        <button wire:click="$set('showStatsModal', false)" class="p-4 bg-slate-50 rounded-full text-slate-400 hover:text-red-500 transition-colors">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-6">
+                        <div class="bg-blue-50/50 p-6 rounded-3xl border border-blue-50">
+                            <div class="text-3xl font-black text-blue-600 mb-1">{{ $selectedHospitalStats['doctors_count'] }}</div>
+                            <div class="text-xs font-black text-slate-400 uppercase tracking-widest">عدد الأطباء</div>
+                        </div>
+                        <div class="bg-indigo-50/50 p-6 rounded-3xl border border-indigo-50">
+                            <div class="text-3xl font-black text-indigo-600 mb-1">{{ $selectedHospitalStats['nurses_count'] }}</div>
+                            <div class="text-xs font-black text-slate-400 uppercase tracking-widest">عدد الممرضين</div>
+                        </div>
+                        <div class="bg-emerald-50/50 p-6 rounded-3xl border border-emerald-50">
+                            <div class="text-3xl font-black text-emerald-600 mb-1">{{ $selectedHospitalStats['patients_count'] }}</div>
+                            <div class="text-xs font-black text-slate-400 uppercase tracking-widest">المرضى المسجلين</div>
+                        </div>
+                        <div class="bg-amber-50/50 p-6 rounded-3xl border border-amber-50">
+                            <div class="text-3xl font-black text-amber-600 mb-1">{{ $selectedHospitalStats['appointments_count'] }}</div>
+                            <div class="text-xs font-black text-slate-400 uppercase tracking-widest">إجمالي الحجوزات</div>
+                        </div>
+                        <div class="col-span-2 bg-slate-50 p-6 rounded-3xl border border-slate-100 flex justify-between items-center">
+                            <div>
+                                <div class="text-3xl font-black text-slate-900 mb-1">{{ $selectedHospitalStats['completed_appointments'] }}</div>
+                                <div class="text-xs font-black text-slate-400 uppercase tracking-widest">معاينات مكتملة نجاحاً</div>
+                            </div>
+                            <div class="text-4xl">✅</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-10 pt-8 border-t border-slate-50 text-center">
+                        <button wire:click="$set('showStatsModal', false)" class="px-12 py-4 bg-slate-900 text-white rounded-2xl font-black hover:bg-slate-800 transition-all">إغلاق التقرير</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
 
     {{-- Add Hospital Modal --}}
     @if($showModal)

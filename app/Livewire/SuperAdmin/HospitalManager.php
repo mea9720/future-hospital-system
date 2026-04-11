@@ -71,6 +71,25 @@ class HospitalManager extends Component
         session()->flash('success', 'تم إضافة المشفى ومدير النظام بنجاح.');
     }
 
+    public $showStatsModal = false;
+    public $selectedHospitalStats = null;
+
+    public function viewStats($id)
+    {
+        $hospital = Hospital::findOrFail($id);
+        
+        $this->selectedHospitalStats = [
+            'name' => $hospital->name,
+            'doctors_count' => User::where('hospital_id', $id)->where('role', 'doctor')->count(),
+            'nurses_count' => User::where('hospital_id', $id)->where('role', 'nurse')->count(),
+            'appointments_count' => \App\Models\Appointment::where('hospital_id', $id)->count(),
+            'completed_appointments' => \App\Models\Appointment::where('hospital_id', $id)->where('status', 'completed')->count(),
+            'patients_count' => \App\Models\Patient::where('hospital_id', $id)->count(),
+        ];
+        
+        $this->showStatsModal = true;
+    }
+
     public function toggleStatus($id)
     {
         $hospital = Hospital::findOrFail($id);

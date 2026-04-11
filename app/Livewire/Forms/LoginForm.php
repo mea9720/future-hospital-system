@@ -52,6 +52,14 @@ class LoginForm extends Form
             ]);
         }
 
+        // التحقق من حالة تفعيل الحساب
+        if (! Auth::user()->is_active) {
+            Auth::logout();
+            throw ValidationException::withMessages([
+                'form.login' => 'عذراً، هذا الحساب معلق حالياً. يرجى مراجعة الإدارة.',
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 
