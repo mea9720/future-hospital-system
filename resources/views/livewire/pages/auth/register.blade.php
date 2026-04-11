@@ -70,7 +70,7 @@ new #[Layout('layouts.guest')] class extends Component
 
         event(new Registered($user));
         Auth::login($user);
-        $this->redirect('/book', navigate: true);
+        $this->redirect(route('dashboard'), navigate: true);
     }
 }; ?>
 
