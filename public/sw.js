@@ -1,4 +1,4 @@
-const CACHE_NAME = 'clinic-pwa-cache-v1';
+const CACHE_NAME = 'Healing Platform-v2';
 const urlsToCache = [
   '/',
   '/offline.html',
