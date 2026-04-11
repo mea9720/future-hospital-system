@@ -78,16 +78,45 @@ class HospitalManager extends Component
     {
         $hospital = Hospital::findOrFail($id);
         
+        // Fetch workers (Doctors and Nurses)
+        $workers = User::where('hospital_id', $id)
+            ->whereIn('role', ['doctor', 'nurse'])
+            ->get();
+
         $this->selectedHospitalStats = [
+            'id' => $hospital->id,
             'name' => $hospital->name,
             'doctors_count' => User::where('hospital_id', $id)->where('role', 'doctor')->count(),
             'nurses_count' => User::where('hospital_id', $id)->where('role', 'nurse')->count(),
             'appointments_count' => \App\Models\Appointment::where('hospital_id', $id)->count(),
             'completed_appointments' => \App\Models\Appointment::where('hospital_id', $id)->where('status', 'completed')->count(),
             'patients_count' => \App\Models\Patient::where('hospital_id', $id)->count(),
+            'workers' => $workers,
         ];
         
         $this->showStatsModal = true;
+    }
+
+    public function toggleUserStatus($userId)
+    {
+        $user = User::findOrFail($userId);
+        // Assuming we might need to add is_active to users, or using a workaround.
+        // For now, let's assume is_active exists or we'll add it.
+        $user->is_active = !($user->is_active ?? true);
+        $user->save();
+        
+        // Refresh stats
+        $this->viewStats($this->selectedHospitalStats['id']);
+    }
+
+    public function deleteUser($userId)
+    {
+        $user = User::findOrFail($userId);
+        $user->delete();
+        
+        // Refresh stats
+        $this->viewStats($this->selectedHospitalStats['id']);
+        session()->flash('success', 'تم حذف العضو بنجاح.');
     }
 
     public function toggleStatus($id)

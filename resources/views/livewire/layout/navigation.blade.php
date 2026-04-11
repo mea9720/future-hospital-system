@@ -60,6 +60,9 @@ new class extends Component
                             <x-nav-link :href="route('super.hospitals')" :active="request()->routeIs('super.hospitals')" wire:navigate>
                                 {{ __('إدارة المشافي') }}
                             </x-nav-link>
+                            <x-nav-link :href="route('super.doctors')" :active="request()->routeIs('super.doctors')" wire:navigate>
+                                {{ __('دليل الأطباء') }}
+                            </x-nav-link>
                             <x-nav-link :href="route('super.admins')" :active="request()->routeIs('super.admins')" wire:navigate>
                                 {{ __('إدارة المدراء') }}
                             </x-nav-link>

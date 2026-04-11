@@ -91,49 +91,114 @@
 
     {{-- Detailed Stats Modal --}}
     @if($showStatsModal && $selectedHospitalStats)
-        <div class="fixed inset-0 z-[110] overflow-y-auto px-4">
+        <div class="fixed inset-0 z-[110] overflow-y-auto px-4 py-8">
             <div class="flex items-center justify-center min-h-screen">
                 <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-md transition-opacity" wire:click="$set('showStatsModal', false)"></div>
 
-                <div class="bg-white rounded-[3rem] p-10 w-full max-w-2xl relative z-10 shadow-2xl animate-in zoom-in-95 duration-300">
-                    <div class="flex justify-between items-center mb-10">
+                <div class="bg-white rounded-[4rem] p-10 w-full max-w-5xl relative z-10 shadow-2xl animate-in zoom-in-95 duration-500 overflow-hidden">
+                    <div class="absolute top-0 right-0 w-64 h-64 bg-blue-50/50 rounded-full blur-3xl -z-10 -translate-y-1/2 translate-x-1/2"></div>
+                    
+                    <div class="flex justify-between items-start mb-12">
                         <div>
-                            <h2 class="text-3xl font-black text-slate-900">{{ $selectedHospitalStats['name'] }}</h2>
-                            <p class="text-slate-500 font-bold mt-1">التقرير الإحصائي التفصيلي للمنشأة</p>
+                            <span class="text-blue-600 font-black text-[10px] uppercase tracking-[0.3em] mb-2 block font-sans">Business Intelligence</span>
+                            <h2 class="text-4xl font-black text-slate-900 leading-tight">{{ $selectedHospitalStats['name'] }}</h2>
+                            <p class="text-slate-400 font-bold mt-2">نظرة شاملة على أداء المنشأة وإدارة الكوادر</p>
                         </div>
-                        <button wire:click="$set('showStatsModal', false)" class="p-4 bg-slate-50 rounded-full text-slate-400 hover:text-red-500 transition-colors">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        <button wire:click="$set('showStatsModal', false)" class="p-5 bg-slate-50 rounded-[2rem] text-slate-400 hover:text-red-500 hover:bg-red-50 transition-all border border-slate-100">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
                         </button>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-6">
-                        <div class="bg-blue-50/50 p-6 rounded-3xl border border-blue-50">
-                            <div class="text-3xl font-black text-blue-600 mb-1">{{ $selectedHospitalStats['doctors_count'] }}</div>
-                            <div class="text-xs font-black text-slate-400 uppercase tracking-widest">عدد الأطباء</div>
+                    <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-12">
+                        <div class="bg-blue-600 p-6 rounded-[2.5rem] text-white shadow-xl shadow-blue-100">
+                            <div class="text-3xl font-black mb-1 font-sans">{{ $selectedHospitalStats['doctors_count'] }}</div>
+                            <div class="text-[10px] font-black uppercase tracking-widest opacity-80">الأطباء</div>
                         </div>
-                        <div class="bg-indigo-50/50 p-6 rounded-3xl border border-indigo-50">
-                            <div class="text-3xl font-black text-indigo-600 mb-1">{{ $selectedHospitalStats['nurses_count'] }}</div>
-                            <div class="text-xs font-black text-slate-400 uppercase tracking-widest">عدد الممرضين</div>
+                        <div class="bg-white p-6 rounded-[2.5rem] border border-slate-100 shadow-sm">
+                            <div class="text-3xl font-black text-slate-900 mb-1 font-sans">{{ $selectedHospitalStats['nurses_count'] }}</div>
+                            <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest">الممرضين</div>
                         </div>
-                        <div class="bg-emerald-50/50 p-6 rounded-3xl border border-emerald-50">
-                            <div class="text-3xl font-black text-emerald-600 mb-1">{{ $selectedHospitalStats['patients_count'] }}</div>
-                            <div class="text-xs font-black text-slate-400 uppercase tracking-widest">المرضى المسجلين</div>
+                        <div class="bg-white p-6 rounded-[2.5rem] border border-slate-100 shadow-sm">
+                            <div class="text-3xl font-black text-slate-900 mb-1 font-sans">{{ $selectedHospitalStats['patients_count'] }}</div>
+                            <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest">المرضى</div>
                         </div>
-                        <div class="bg-amber-50/50 p-6 rounded-3xl border border-amber-50">
-                            <div class="text-3xl font-black text-amber-600 mb-1">{{ $selectedHospitalStats['appointments_count'] }}</div>
-                            <div class="text-xs font-black text-slate-400 uppercase tracking-widest">إجمالي الحجوزات</div>
+                        <div class="bg-white p-6 rounded-[2.5rem] border border-slate-100 shadow-sm">
+                            <div class="text-3xl font-black text-slate-900 mb-1 font-sans">{{ $selectedHospitalStats['appointments_count'] }}</div>
+                            <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest">الحجوزات</div>
                         </div>
-                        <div class="col-span-2 bg-slate-50 p-6 rounded-3xl border border-slate-100 flex justify-between items-center">
-                            <div>
-                                <div class="text-3xl font-black text-slate-900 mb-1">{{ $selectedHospitalStats['completed_appointments'] }}</div>
-                                <div class="text-xs font-black text-slate-400 uppercase tracking-widest">معاينات مكتملة نجاحاً</div>
-                            </div>
-                            <div class="text-4xl">✅</div>
+                        <div class="bg-emerald-500 p-6 rounded-[2.5rem] text-white shadow-xl shadow-emerald-100 flex flex-col justify-center">
+                            <div class="text-2xl font-black mb-1 font-sans">{{ $selectedHospitalStats['completed_appointments'] }}</div>
+                            <div class="text-[10px] font-black uppercase tracking-widest opacity-90">مكتملة ✅</div>
                         </div>
                     </div>
 
-                    <div class="mt-10 pt-8 border-t border-slate-50 text-center">
-                        <button wire:click="$set('showStatsModal', false)" class="px-12 py-4 bg-slate-900 text-white rounded-2xl font-black hover:bg-slate-800 transition-all">إغلاق التقرير</button>
+                    {{-- Staff Section --}}
+                    <div>
+                        <div class="flex items-center justify-between mb-8 pb-4 border-b border-slate-100">
+                            <h3 class="text-xl font-black text-slate-900 flex items-center gap-3">
+                                <span class="w-2 h-8 bg-blue-600 rounded-full"></span>
+                                إدارة الكادر الطبي والموظفين
+                            </h3>
+                            <span class="px-4 py-2 bg-slate-50 text-slate-500 rounded-full text-xs font-black">{{ count($selectedHospitalStats['workers']) }} إجمالي الموظفين</span>
+                        </div>
+
+                        <div class="overflow-hidden bg-white rounded-[2.5rem] border border-slate-100">
+                            <table class="w-full text-right border-collapse">
+                                <thead class="bg-slate-50/50 text-slate-400 uppercase text-[10px] font-black tracking-widest">
+                                    <tr>
+                                        <th class="p-6">الموظف</th>
+                                        <th class="p-6">الدور الوظيفي</th>
+                                        <th class="p-6">الحالة</th>
+                                        <th class="p-6 text-left">الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-50">
+                                    @foreach($selectedHospitalStats['workers'] as $worker)
+                                        <tr class="group hover:bg-slate-50/30 transition-colors">
+                                            <td class="p-6 font-bold text-slate-800">{{ $worker->name }}</td>
+                                            <td class="p-6">
+                                                <span class="px-3 py-1 rounded-full text-[10px] font-black {{ $worker->role === 'doctor' ? 'bg-blue-50 text-blue-600' : 'bg-indigo-50 text-indigo-600' }}">
+                                                    {{ $worker->role === 'doctor' ? '👨‍⚕️ طبيب' : '👩‍⚕️ ممرض' }}
+                                                </span>
+                                            </td>
+                                            <td class="p-6">
+                                                <span class="inline-flex items-center gap-1.5 {{ ($worker->is_active ?? true) ? 'text-emerald-500' : 'text-red-500' }} font-bold text-sm">
+                                                    <span class="w-2 h-2 rounded-full bg-current"></span>
+                                                    {{ ($worker->is_active ?? true) ? 'نشط' : 'معلق' }}
+                                                </span>
+                                            </td>
+                                            <td class="p-6 text-left">
+                                                <div class="flex items-center justify-end gap-2">
+                                                    <button 
+                                                        wire:click="toggleUserStatus({{ $worker->id }})" 
+                                                        class="p-3 {{ ($worker->is_active ?? true) ? 'bg-amber-50 text-amber-600 hover:bg-amber-100' : 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100' }} rounded-xl transition-all shadow-sm"
+                                                        title="{{ ($worker->is_active ?? true) ? 'تعليق الحساب' : 'تنشيط الحساب' }}">
+                                                        @if(($worker->is_active ?? true))
+                                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                                        @else
+                                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                                        @endif
+                                                    </button>
+                                                    <button 
+                                                        onclick="confirm('هل أنت متأكد من حذف هذا الموظف نهائياً؟') || event.stopImmediatePropagation()"
+                                                        wire:click="deleteUser({{ $worker->id }})" 
+                                                        class="p-3 bg-red-50 text-red-600 hover:bg-red-600 hover:text-white rounded-xl transition-all shadow-sm">
+                                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                            @if(count($selectedHospitalStats['workers']) === 0)
+                                <div class="p-12 text-center text-slate-400 font-bold italic">لا يوجد موظفين مسجلين في هذا المشفى حالياً.</div>
+                            @endif
+                        </div>
+                    </div>
+
+                    <div class="mt-12 text-center">
+                        <button wire:click="$set('showStatsModal', false)" class="px-16 py-5 bg-slate-900 text-white rounded-[2rem] font-black hover:bg-slate-800 transition-all shadow-xl shadow-slate-200">إغلاق التقرير الإداري</button>
                     </div>
                 </div>
             </div>
