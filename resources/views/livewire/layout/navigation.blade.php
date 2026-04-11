@@ -99,9 +99,6 @@ new class extends Component
                             <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate>
                                 {{ __('لوحة تحكم المريض') }}
                             </x-nav-link>
-                            <x-nav-link :href="route('book')" :active="request()->routeIs('book')" wire:navigate>
-                                {{ __('حجز موعد') }}
-                            </x-nav-link>
                         @endif
                     @endauth
                 </div>
