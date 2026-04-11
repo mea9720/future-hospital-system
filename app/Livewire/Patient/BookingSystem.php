@@ -11,8 +11,12 @@ use Livewire\Attributes\Layout;
 
 class BookingSystem extends Component
 {
-    public function mount()
+    public $hospitalId = null;
+
+    public function mount($hospitalId = null)
     {
+        $this->hospitalId = $hospitalId;
+        
         if (Auth::check() && Auth::user()->role === 'patient') {
             $user = Auth::user();
             $parts = explode(' ', $user->name, 2);
@@ -55,16 +59,26 @@ class BookingSystem extends Component
         $availableAppointments = [];
 
         if ($this->step === 1) {
-            $specializations = User::where('role', 'doctor')
+            $query = User::where('role', 'doctor')
                 ->select('specialization')
                 ->whereNotNull('specialization')
                 ->where('specialization', '!=', '')
-                ->distinct()
-                ->pluck('specialization');
+                ->distinct();
+            
+            if ($this->hospitalId) {
+                $query->where('hospital_id', $this->hospitalId);
+            }
+            
+            $specializations = $query->pluck('specialization');
         } elseif ($this->step === 2) {
-            $doctors = User::where('role', 'doctor')
-                ->where('specialization', $this->selectedSpecialization)
-                ->get();
+            $query = User::where('role', 'doctor')
+                ->where('specialization', $this->selectedSpecialization);
+                
+            if ($this->hospitalId) {
+                $query->where('hospital_id', $this->hospitalId);
+            }
+            
+            $doctors = $query->get();
         } elseif ($this->step === 3) {
             $availableAppointments = Appointment::with('doctor')
                 ->where('status', 'available')
@@ -135,6 +149,20 @@ class BookingSystem extends Component
             ]);
         }
 
+        $fullPhone = $isAuthPatient ? Auth::user()->phone : '+963' . ltrim($this->phone, '0');
+
+        // منع الحجز المكرر عند نفس الطبيب بصيغة أكثر تفصيلاً
+        $existingActive = Appointment::where('patient_phone', $fullPhone)
+            ->where('doctor_id', $this->selectedDoctorIdToBook)
+            ->whereIn('status', ['waiting', 'in_progress'])
+            ->first();
+
+        if ($existingActive) {
+            $appointmentTime = \Carbon\Carbon::parse($existingActive->appointment_time)->format('Y-m-d h:i A');
+            session()->flash('error', "عذراً، يوجد بالأساس موعد محجوز باسمك عند هذا الطبيب بتاريخ ($appointmentTime). لا يمكنك حجز أكثر من موعد نشط في آن واحد.");
+            return;
+        }
+
         $appointment = Appointment::where('id', $this->selectedAppointmentId)
                                   ->where('status', 'available')
                                   ->first();
@@ -145,7 +173,7 @@ class BookingSystem extends Component
             $fullName = $isAuthPatient ? Auth::user()->name : $this->name . ' ' . $this->surname;
 
             $patient = \App\Models\Patient::firstOrCreate(
-                ['phone' => $fullPhone],
+                ['phone' => $fullPhone, 'hospital_id' => $appointment->hospital_id],
                 ['name' => $fullName]
             );
 
@@ -167,6 +195,20 @@ class BookingSystem extends Component
                 'queue_number'    => $nextQueueNumber,
             ]);
 
+            // إرسال الإشعارات للطبيب والممرضات
+            $doctor = $appointment->doctor;
+            $nurses = \App\Models\User::where('role', 'nurse')
+                ->where('doctor_id', $doctor->id)
+                ->get();
+
+            // إشعار الطبيب
+            $doctor->notify(new \App\Notifications\NewAppointmentNotification($appointment));
+
+            // إشعار الممرضات
+            foreach($nurses as $nurse) {
+                $nurse->notify(new \App\Notifications\NewAppointmentNotification($appointment));
+            }
+
             // تخزين الموعد لتمريره للتذكرة وتفعيل الظهور
             $this->lastBookedAppointment = $appointment;
             $this->showTicket = true;
@@ -179,6 +221,24 @@ class BookingSystem extends Component
             session()->flash('error', 'عذراً، يبدو أن شخصاً آخر قام بحجز هذا الموعد للتو.');
             $this->selectedAppointmentId = null;
         }
+    }
+
+    public function notifyWhenAvailable()
+    {
+        if (!Auth::check()) {
+            return $this->redirect(route('login'));
+        }
+
+        $doctor = User::find($this->selectedDoctorIdToBook);
+
+        \App\Models\AvailabilityRequest::firstOrCreate([
+            'user_id' => auth()->id(),
+            'doctor_id' => $this->selectedDoctorIdToBook,
+            'hospital_id' => $doctor->hospital_id,
+            'is_notified' => false
+        ]);
+
+        session()->flash('success', 'تم تسجيل طلبك! سنقوم بإخطارك فور توفر أي موعد لهذا الطبيب.');
     }
 
     public function closeTicket()

@@ -25,7 +25,17 @@
         @auth
             @if(auth()->user()->role == 'nurse' || auth()->user()->role == 'doctor')
             <div class="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 h-fit lg:sticky lg:top-6">
-                <h2 class="text-xl font-bold mb-6 text-blue-700">إدارة الجدول اليومي</h2>
+                <div class="flex flex-col gap-4 mb-8">
+                    <h2 class="text-xl font-bold text-blue-700">إدارة الجدول اليومي</h2>
+                    
+                    {{-- زر عرض شاشة النداء --}}
+                    @if($selectedDoctorId)
+                        <a href="{{ route('public.screen', $selectedDoctorId) }}" target="_blank" class="flex items-center justify-center gap-2 bg-slate-900 text-white px-6 py-4 rounded-2xl font-black text-xs hover:bg-slate-800 transition-all shadow-xl shadow-slate-200">
+                            <span>عرض شاشة النداء العامة</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        </a>
+                    @endif
+                </div>
                 
                 <div class="space-y-4">
                     <div class="p-4 bg-purple-50 rounded-2xl border border-purple-100">

@@ -19,8 +19,11 @@ use App\Livewire\Admin\ManageStaff as AdminStaff;
 |--------------------------------------------------------------------------
 */
 Route::get('/', function () {
-    $doctors = \App\Models\User::where('role', 'doctor')->get();
-    return view('welcome', compact('doctors'));
+    $doctors = \App\Models\User::where('role', 'doctor')
+        ->orderBy('rating', 'desc')
+        ->get();
+    $hospitals = \App\Models\Hospital::where('is_active', true)->get();
+    return view('welcome', compact('doctors', 'hospitals'));
 });
 
 Route::get('/screen/{doctorId}', PublicScreen::class)->name('public.screen');
@@ -38,6 +41,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // توجيه المستخدم للوحة التحكم المناسبة بناءً على دوره
     Route::get('/dashboard', function () {
+        if (auth()->user()->role === 'super_admin') {
+            return redirect()->route('super.hospitals');
+        }
         if (auth()->user()->role === 'admin') {
             return redirect()->route('admin.dashboard');
         }
@@ -52,11 +58,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
     })->name('dashboard');
 
     /*
+    |--- مسارات المشرف العام (Super Admin Only) ---
+    */
+    Route::middleware(['role:super_admin'])->group(function () {
+        Route::get('/super-admin/hospitals', \App\Livewire\SuperAdmin\HospitalManager::class)->name('super.hospitals');
+    });
+
+    /*
     |--- مسارات المريض (Patient Only) ---
     */
     Route::middleware(['role:patient'])->group(function () {
         Route::get('/patient/dashboard', \App\Livewire\Patient\Dashboard::class)->name('patient.dashboard');
-        Route::get('/book', BookingSystem::class)->name('book');
+        Route::get('/book/{hospitalId?}', BookingSystem::class)->name('book');
     });
 
     /*

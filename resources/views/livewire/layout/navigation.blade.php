@@ -10,6 +10,37 @@ new class extends Component
         $logout();
         $this->redirect('/', navigate: true);
     }
+
+    public function getUnreadNotificationsProperty()
+    {
+        return auth()->user() ? auth()->user()->unreadNotifications : collect();
+    }
+
+    public function markAsRead($id)
+    {
+        if ($id === 'all') {
+            auth()->user()->unreadNotifications->markAsRead();
+        } else {
+            auth()->user()->notifications()->findOrFail($id)->markAsRead();
+        }
+    }
+
+    public function viewNotification($id)
+    {
+        $notification = auth()->user()->notifications()->findOrFail($id);
+        $notification->markAsRead();
+        
+        $user = auth()->user();
+        if ($user->role === 'doctor') {
+            $route = 'doctor.patients';
+        } elseif ($user->role === 'nurse') {
+            $route = 'nurse.schedule';
+        } else {
+            $route = 'book';
+        }
+        
+        return $this->redirect(route($route), navigate: true);
+    }
 }; ?>
 
 <nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
@@ -24,6 +55,13 @@ new class extends Component
 
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex gap-4">
                     @auth
+                        {{-- روابط المشرف العام --}}
+                        @if(auth()->user()->role === 'super_admin')
+                            <x-nav-link :href="route('super.hospitals')" :active="request()->routeIs('super.hospitals')" wire:navigate>
+                                {{ __('إدارة المشافي') }}
+                            </x-nav-link>
+                        @endif
+
                         {{-- روابط الطبيب فقط --}}
                         @if(auth()->user()->role === 'doctor')
                             <x-nav-link :href="route('doctor.dashboard')" :active="request()->routeIs('doctor.dashboard')" wire:navigate>
@@ -32,11 +70,9 @@ new class extends Component
                             <x-nav-link :href="route('doctor.manage-staff')" :active="request()->routeIs('doctor.manage-staff')" wire:navigate>
                                     {{ __('إدارة طاقم العمل') }}
                             </x-nav-link>
-
                             <x-nav-link :href="route('doctor.schedule')" :active="request()->routeIs('doctor.schedule')" wire:navigate>
                                       {{ __('جدولة المواعيد') }}
                             </x-nav-link>
-
                             <x-nav-link :href="route('doctor.patients')" :active="request()->routeIs('doctor.patients')" wire:navigate>
                                  {{ __('سجل المرضى') }}
                             </x-nav-link>
@@ -58,6 +94,7 @@ new class extends Component
                                 {{ __('إدارة المواعيد') }}
                             </x-nav-link>
                         @endif
+                        
                         @if(auth()->user()->role === 'patient')
                             <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate>
                                 {{ __('لوحة تحكم المريض') }}
@@ -70,41 +107,128 @@ new class extends Component
                 </div>
             </div>
 
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
+            <div class="hidden sm:flex sm:items-center sm:ms-6 gap-4">
+                {{-- جرس الإشعارات لجميع المستخدمين --}}
                 @auth
-                    <x-dropdown align="right" width="48">
+                    <x-dropdown align="right" width="64">
                         <x-slot name="trigger">
-                            <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-                                <div x-data="{{ json_encode(['name' => auth()->user()->name]) }}" x-text="name" x-on:profile-updated.window="name = $event.detail.name"></div>
-                                <div class="ms-1 italic text-xs text-blue-500">({{ __(auth()->user()->role) }})</div>
-                                <div class="ms-1">
-                                    <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                    </svg>
-                                </div>
+                            <button class="relative p-2 text-gray-400 hover:text-blue-600 transition-colors focus:outline-none" wire:poll.30s>
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                                @if($this->unreadNotifications->count() > 0)
+                                    <span class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-[10px] font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">
+                                        {{ $this->unreadNotifications->count() }}
+                                    </span>
+                                @endif
                             </button>
                         </x-slot>
 
                         <x-slot name="content">
-                            <x-dropdown-link :href="route('profile')" wire:navigate>
-                                {{ __('الملف الشخصي') }}
-                            </x-dropdown-link>
+                            <div class="w-80 md:w-96 bg-white overflow-hidden text-right" dir="rtl">
+                                {{-- Header --}}
+                                <div class="px-4 py-3 bg-slate-50 border-b border-gray-100 flex justify-between items-center">
+                                    <span class="text-xs font-black text-slate-700 uppercase tracking-wider">التنبيهات</span>
+                                    @if($this->unreadNotifications->count() > 0)
+                                        <button wire:click="markAsRead('all')" class="text-[10px] text-blue-600 hover:text-blue-800 font-bold transition-colors">تحديد الكل كمقروء</button>
+                                    @endif
+                                </div>
 
-                            <button wire:click="logout" class="w-full text-start">
-                                <x-dropdown-link>
-                                    {{ __('تسجيل الخروج') }}
-                                </x-dropdown-link>
-                            </button>
-                        </x-slot>
+                                {{-- List --}}
+                                <div class="max-h-96 overflow-y-auto custom-scrollbar">
+                                    @forelse($this->unreadNotifications as $notification)
+                                        <div class="relative group px-4 py-4 hover:bg-blue-50/40 transition-all border-b border-gray-50 last:border-0">
+                                            <div class="flex items-start gap-3">
+                                                {{-- Icon --}}
+                                                <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 shadow-sm transition-transform group-hover:scale-110">
+                                                    @if(isset($notification->data['doctor_name'])) ✨ @else 🗓️ @endif
+                                                </div>
+                                                
+                                                {{-- Content --}}
+                                                <div class="flex-1 min-w-0 pr-2">
+                                                    <div class="flex justify-between items-start mb-1">
+                                                        <h4 class="text-sm font-black text-slate-900 truncate">
+                                                            {{ isset($notification->data['doctor_name']) ? 'توفر موعد جديد' : 'موعد جديد محجوز' }}
+                                                        </h4>
+                                                        <div class="flex items-center gap-2">
+                                                            <span class="text-[9px] font-bold text-slate-400 shrink-0 bg-slate-100 px-1.5 py-0.5 rounded uppercase">{{ $notification->created_at->diffForHumans() }}</span>
+                                                            <button wire:click="markAsRead('{{ $notification->id }}')" class="text-slate-300 hover:text-emerald-500 transition-colors" title="إخفاء">
+                                                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                    <p class="text-[13px] text-slate-600 leading-relaxed">
+                                                        {{ $notification->data['message'] ?? 'يوجد تحديث جديد في جدول المواعيد' }}
+                                                    </p>
+                                                    
+                                                    <div class="mt-3">
+                                                        @if(auth()->user()->role === 'doctor')
+                                                            <button wire:click="viewNotification('{{ $notification->id }}')" class="w-full py-2 bg-blue-600 text-white text-[10px] font-black rounded-lg hover:bg-blue-700 transition-all shadow-sm flex items-center justify-center gap-2">
+                                                                <span>فتح سجل المعاينة</span>
+                                                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                                            </button>
+                                                        @elseif(auth()->user()->role === 'patient')
+                                                            <button wire:click="viewNotification('{{ $notification->id }}')" class="w-full py-2 bg-emerald-600 text-white text-[10px] font-black rounded-lg hover:bg-emerald-700 transition-all shadow-sm flex items-center justify-center gap-2">
+                                                                <span>احجز الموعد المتاح الآن</span>
+                                                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                                                            </button>
+                                                        @else
+                                                            <button wire:click="markAsRead('{{ $notification->id }}')" class="w-full py-2 bg-slate-100 text-slate-500 text-[10px] font-black rounded-lg hover:bg-slate-200 transition-all">
+                                                                تحديد كمقروء
+                                                            </button>
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        @empty
+                                            <div class="py-12 flex flex-col items-center justify-center opacity-40 text-center">
+                                                <div class="text-5xl mb-4">📭</div>
+                                                <p class="text-sm font-bold text-slate-500 italic">لا توجد إشعارات حالياً</p>
+                                            </div>
+                                        @endforelse
+                                    </div>
+                                </div>
+                            </x-slot>
                     </x-dropdown>
-                @else
-                    <div class="space-x-4">
-                        <a href="{{ route('login') }}" class="text-sm text-gray-700 underline">دخول</a>
-                        <a href="{{ route('register') }}" class="text-sm text-gray-700 underline px-4">تسجيل جديد</a>
-                    </div>
                 @endauth
+
+                <x-dropdown align="right" width="48">
+                    <x-slot name="trigger">
+                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
+                            <div class="flex flex-col items-end">
+                                <div class="flex items-center gap-2">
+                                    <div x-data="{{ json_encode(['name' => auth()->user()->name]) }}" x-text="name" x-on:profile-updated.window="name = $event.detail.name" class="font-black text-slate-800"></div>
+                                    <div class="italic text-[10px] text-blue-500 bg-blue-50 px-2 py-0.5 rounded-full font-black uppercase">({{ __(auth()->user()->role) }})</div>
+                                </div>
+                                @if(auth()->user()->hospital_id && auth()->user()->hospital)
+                                    <div class="text-[10px] font-black text-slate-400 mt-0.5 flex items-center gap-1">
+                                        <span>🏥</span>
+                                        <span class="truncate max-w-[150px]">{{ auth()->user()->hospital->name }}</span>
+                                    </div>
+                                @endif
+                            </div>
+                            <div class="ms-2">
+                                <svg class="fill-current h-4 w-4 text-slate-300" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                </svg>
+                            </div>
+                        </button>
+                    </x-slot>
+
+                    <x-slot name="content">
+                        <x-dropdown-link :href="route('profile')" wire:navigate>
+                            {{ __('الملف الشخصي') }}
+                        </x-dropdown-link>
+
+                        <!-- Authentication -->
+                        <button wire:click="logout" class="w-full text-start">
+                            <x-dropdown-link>
+                                {{ __('تسجيل الخروج') }}
+                            </x-dropdown-link>
+                        </button>
+                    </x-slot>
+                </x-dropdown>
             </div>
 
+            <!-- Hamburger -->
             <div class="-me-2 flex items-center sm:hidden">
                 <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
@@ -116,6 +240,7 @@ new class extends Component
         </div>
     </div>
 
+    <!-- Responsive Navigation Menu -->
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
             @auth
@@ -123,65 +248,39 @@ new class extends Component
                     <x-responsive-nav-link :href="route('doctor.dashboard')" :active="request()->routeIs('doctor.dashboard')" wire:navigate>
                         {{ __('لوحة تحكم الطبيب') }}
                     </x-responsive-nav-link>
-                        <x-nav-link :href="route('doctor.manage-staff')" :active="request()->routeIs('doctor.manage-staff')" wire:navigate>
-                                    {{ __('إدارة طاقم العمل') }}
-                            </x-nav-link>
-
-                            <x-nav-link :href="route('doctor.schedule')" :active="request()->routeIs('doctor.schedule')" wire:navigate>
-                                      {{ __('جدولة المواعيد') }}
-                            </x-nav-link>
-                    
                 @endif
-
                 @if(auth()->user()->role === 'nurse')
                     <x-responsive-nav-link :href="route('nurse.schedule')" :active="request()->routeIs('nurse.schedule')" wire:navigate>
                         {{ __('إدارة المواعيد') }}
-                    </x-responsive-nav-link>
-                @endif
-
-                @if(auth()->user()->role === 'admin')
-                    <x-responsive-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')" wire:navigate>
-                        {{ __('لوحة إدارة المشفى') }}
-                    </x-responsive-nav-link>
-                    <x-responsive-nav-link :href="route('admin.staff')" :active="request()->routeIs('admin.staff')" wire:navigate>
-                        {{ __('إدارة الموظفين') }}
                     </x-responsive-nav-link>
                 @endif
                 @if(auth()->user()->role === 'patient')
                     <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate>
                         {{ __('لوحة تحكم المريض') }}
                     </x-responsive-nav-link>
-                    <x-responsive-nav-link :href="route('book')" :active="request()->routeIs('book')" wire:navigate>
-                        {{ __('حجز موعد') }}
-                    </x-responsive-nav-link>
                 @endif
             @endauth
         </div>
 
+        <!-- Responsive Settings Options -->
         <div class="pt-4 pb-1 border-t border-gray-200">
-            @auth
-                <div class="px-4">
-                    <div class="font-medium text-base text-gray-800">{{ auth()->user()->name }}</div>
-                    <div class="font-medium text-sm text-gray-500">{{ auth()->user()->email }}</div>
-                </div>
+            <div class="px-4">
+                <div class="font-medium text-base text-gray-800" x-data="{{ json_encode(['name' => auth()->user()->name]) }}" x-text="name" x-on:profile-updated.window="name = $event.detail.name"></div>
+                <div class="font-medium text-sm text-gray-500">{{ auth()->user()->email }}</div>
+            </div>
 
-                <div class="mt-3 space-y-1">
-                    <x-responsive-nav-link :href="route('profile')" wire:navigate>
-                        {{ __('الملف الشخصي') }}
+            <div class="mt-3 space-y-1">
+                <x-responsive-nav-link :href="route('profile')" wire:navigate>
+                    {{ __('الملف الشخصي') }}
+                </x-responsive-nav-link>
+
+                <!-- Authentication -->
+                <button wire:click="logout" class="w-full text-start">
+                    <x-responsive-nav-link>
+                        {{ __('تسجيل الخروج') }}
                     </x-responsive-nav-link>
-
-                    <button wire:click="logout" class="w-full text-start">
-                        <x-responsive-nav-link>
-                            {{ __('تسجيل الخروج') }}
-                        </x-responsive-nav-link>
-                    </button>
-                </div>
-            @else
-                <div class="px-4 space-y-2">
-                    <x-responsive-nav-link :href="route('login')">دخول</x-responsive-nav-link>
-                    <x-responsive-nav-link :href="route('register')">تسجيل جديد</x-responsive-nav-link>
-                </div>
-            @endauth
+                </button>
+            </div>
         </div>
     </div>
 </nav>

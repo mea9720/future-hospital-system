@@ -19,6 +19,13 @@
         </div>
     @endif
 
+    @if (session()->has('error'))
+        <div class="mb-10 p-5 bg-rose-50 border-r-4 border-rose-500 text-rose-800 rounded-2xl flex items-center gap-4 animate-in fade-in slide-in-from-top-4">
+            <svg class="w-6 h-6 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span class="font-bold">{{ session('error') }}</span>
+        </div>
+    @endif
+
     {{-- مؤشر الخطوات والعودة --}}
     @if($step > 1)
         <div class="mb-8 flex items-center justify-between bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
@@ -120,6 +127,14 @@
                 </div>
                 <h3 class="text-xl font-bold text-gray-400">نعتذر، لا توجد مواعيد متاحة للطبيب حالياً</h3>
                 <p class="text-gray-400 mt-2">يرجى المحاولة مرة أخرى لاحقاً</p>
+                
+                <div class="mt-8">
+                    <button wire:click="notifyWhenAvailable" class="px-6 py-3 bg-blue-600 text-white font-black rounded-2xl shadow-lg shadow-blue-100 hover:bg-blue-700 transition-all active:scale-95 flex items-center gap-2 mx-auto">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                        أبلغني عند توفر موعد
+                    </button>
+                    <p class="text-[10px] text-gray-400 mt-3 font-medium text-center">سنرسل لك تنبيهاً فور إلغاء أي موعد لهذا الطبيب</p>
+                </div>
             </div>
         @endforelse
     </div>
@@ -139,6 +154,15 @@
                 </div>
 
                 <div class="p-8 space-y-6">
+                    @if (session()->has('error'))
+                        <div class="p-4 bg-rose-50 border-r-4 border-rose-500 rounded-2xl flex items-start gap-3 animate-in fade-in zoom-in duration-300">
+                            <svg class="w-5 h-5 text-rose-500 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <div class="text-sm font-bold text-rose-800 leading-relaxed">
+                                {{ session('error') }}
+                            </div>
+                        </div>
+                    @endif
+
                     @if(Auth::check() && Auth::user()->role === 'patient')
                         <div class="bg-blue-50 p-4 rounded-2xl flex justify-between items-center border border-blue-100 mb-6">
                             <div>

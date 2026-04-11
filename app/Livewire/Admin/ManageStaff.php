@@ -15,6 +15,7 @@ class ManageStaff extends Component
     public $role = 'doctor';
     public $doctor_id = null;
     public $specialization = '';
+    public $experience_years = 0;
 
     #[Layout('layouts.app')]
     public function render()
@@ -40,6 +41,7 @@ class ManageStaff extends Component
 
         if ($this->role === 'doctor') {
             $rules['specialization'] = 'required|min:3';
+            $rules['experience_years'] = 'required|numeric|min:0';
         }
 
         $this->validate($rules);
@@ -50,10 +52,12 @@ class ManageStaff extends Component
             'password' => Hash::make($this->password),
             'role' => $this->role,
             'doctor_id' => $this->role === 'nurse' ? $this->doctor_id : null,
+            'hospital_id' => auth()->user()->hospital_id,
             'specialization' => $this->role === 'doctor' ? $this->specialization : null,
+            'experience_years' => $this->role === 'doctor' ? $this->experience_years : 0,
         ]);
 
-        $this->reset(['name', 'email', 'password', 'doctor_id', 'specialization']);
+        $this->reset(['name', 'email', 'password', 'doctor_id', 'specialization', 'experience_years']);
         session()->flash('success', 'تم إضافة الموظف بنجاح.');
     }
 

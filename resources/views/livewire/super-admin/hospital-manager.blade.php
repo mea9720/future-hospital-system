@@ -1,0 +1,174 @@
+<div class="p-8 bg-slate-50 min-h-screen" dir="rtl">
+    <div class="max-w-7xl mx-auto">
+        {{-- Header Section --}}
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-6">
+            <div>
+                <h1 class="text-4xl font-black text-slate-900 mb-2">الإدارة العامة للمنظومة</h1>
+                <p class="text-slate-500 font-medium">إدارة المنشآت الطبية الملحقة وتعيين مدراء النظام</p>
+            </div>
+            <button wire:click="openModal" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-3xl font-black shadow-xl shadow-blue-100 transition-all active:scale-95 flex items-center gap-3">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"/></svg>
+                <span>إضافة مشفى جديد</span>
+            </button>
+        </div>
+
+        @if (session()->has('success'))
+            <div class="mb-8 p-4 bg-emerald-100 text-emerald-700 rounded-2xl border border-emerald-200 flex items-center gap-3 shadow-sm animate-in fade-in slide-in-from-top-2">
+                <span class="text-xl">✅</span>
+                <span class="font-bold">{{ session('success') }}</span>
+            </div>
+        @endif
+
+        {{-- Statistics Summary --}}
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+            <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100 flex items-center gap-6">
+                <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center text-3xl shadow-inner">🏥</div>
+                <div>
+                    <div class="text-3xl font-black text-slate-900">{{ $hospitals->count() }}</div>
+                    <div class="text-sm font-bold text-slate-400 uppercase tracking-wider">إجمالي المشافي</div>
+                </div>
+            </div>
+            <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100 flex items-center gap-6">
+                <div class="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center text-3xl shadow-inner">👨‍⚕️</div>
+                <div>
+                    <div class="text-3xl font-black text-slate-900">{{ $hospitals->sum('users_count') }}</div>
+                    <div class="text-sm font-bold text-slate-400 uppercase tracking-wider">إجمالي الأطباء</div>
+                </div>
+            </div>
+            <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100 flex items-center gap-6">
+                <div class="w-16 h-16 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center text-3xl shadow-inner">✨</div>
+                <div>
+                    <div class="text-3xl font-black text-slate-900">{{ \App\Models\User::where('role', 'patient')->count() }}</div>
+                    <div class="text-sm font-bold text-slate-400 uppercase tracking-wider">إجمالي المرضى</div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Hospitals Grid --}}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            @foreach($hospitals as $hospital)
+                <div class="group bg-white rounded-[3rem] p-8 border border-slate-100 shadow-sm hover:shadow-2xl hover:border-blue-100 transition-all duration-500 flex flex-col relative overflow-hidden">
+                    <div class="absolute -right-10 -top-10 w-40 h-40 bg-slate-50 rounded-full group-hover:scale-150 transition-transform duration-700"></div>
+                    
+                    <div class="relative z-10">
+                        <div class="flex justify-between items-start mb-8">
+                            <div class="w-20 h-20 bg-gradient-to-br from-slate-100 to-slate-50 rounded-3xl flex items-center justify-center text-4xl shadow-sm border border-white">
+                                🏥
+                            </div>
+                            <button wire:click="toggleStatus({{ $hospital->id }})" class="px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest border {{ $hospital->is_active ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-red-50 text-red-600 border-red-100' }}">
+                                {{ $hospital->is_active ? 'نشط' : 'متوقف' }}
+                            </button>
+                        </div>
+
+                        <h3 class="text-2xl font-black text-slate-900 mb-2">{{ $hospital->name }}</h3>
+                        <p class="text-slate-400 text-sm font-medium mb-6 flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            {{ $hospital->address ?? 'العنوان غير محدد' }}
+                        </p>
+
+                        <div class="grid grid-cols-2 gap-4 pt-6 border-t border-slate-50 mb-8">
+                            <div class="text-center">
+                                <div class="text-xl font-black text-slate-700">{{ $hospital->users_count }}</div>
+                                <div class="text-[10px] text-slate-400 font-bold uppercase">كادر طبي</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-xl font-black text-slate-700">--</div>
+                                <div class="text-[10px] text-slate-400 font-bold uppercase">تقييم المشفى</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-auto space-y-3">
+                            <button class="w-full py-4 bg-slate-900 text-white rounded-2xl font-black text-sm hover:bg-slate-800 transition-all flex items-center justify-center gap-2">
+                                <span>إحصائيات المشفى</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 002 2h2a2 2 0 002-2"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </div>
+
+    {{-- Add Hospital Modal --}}
+    @if($showModal)
+        <div class="fixed inset-0 z-[100] overflow-y-auto px-4">
+            <div class="flex items-center justify-center min-h-screen">
+                <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-md transition-opacity" wire:click="$set('showModal', false)"></div>
+
+                <div class="bg-white rounded-[3rem] p-8 md:p-12 w-full max-w-4xl relative z-10 shadow-2xl animate-in zoom-in-95 duration-300 border border-white">
+                    <div class="flex justify-between items-center mb-10">
+                        <div>
+                            <h2 class="text-3xl font-black text-slate-900">إضافة منشأة طبية جديدة</h2>
+                            <p class="text-slate-500 font-medium mt-1">يرجى تعبئة بيانات المشفى وبيانات مدير النظام</p>
+                        </div>
+                        <button wire:click="$set('showModal', false)" class="p-4 bg-slate-50 rounded-full text-slate-400 hover:text-red-500 transition-colors">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                        {{-- Hospital Info --}}
+                        <div class="space-y-6">
+                            <div class="pb-4 border-b border-slate-100">
+                                <h3 class="text-lg font-black text-blue-600 mb-1">بيانات المشفى</h3>
+                                <p class="text-[10px] text-slate-400 font-bold uppercase">المعلومات الأساسية للمنشأة</p>
+                            </div>
+                            
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">اسم المشفى</label>
+                                    <input type="text" wire:model="name" class="w-full bg-slate-50 border-0 rounded-2xl py-4 px-6 font-bold text-slate-800 focus:ring-4 focus:ring-blue-100 transition-all outline-none" placeholder="مشفى الأمل">
+                                    @error('name') <span class="text-red-500 text-[10px] font-bold mt-1 block">{{ $message }}</span> @enderror
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">العنوان</label>
+                                    <input type="text" wire:model="address" class="w-full bg-slate-50 border-0 rounded-2xl py-4 px-6 font-bold text-slate-800 focus:ring-4 focus:ring-blue-100 transition-all outline-none" placeholder="المدينة، الشارع">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">رقم التواصل</label>
+                                    <input type="text" wire:model="phone" class="w-full bg-slate-50 border-0 rounded-2xl py-4 px-6 font-bold text-slate-800 focus:ring-4 focus:ring-blue-100 transition-all outline-none" placeholder="00963XXXXXXXX">
+                                </div>
+                            </div>
+                        </div>
+
+                        {{-- Admin Info --}}
+                        <div class="space-y-6">
+                            <div class="pb-4 border-b border-slate-100">
+                                <h3 class="text-lg font-black text-emerald-600 mb-1">بيانات مدير النظام</h3>
+                                <p class="text-[10px] text-slate-400 font-bold uppercase">حساب تسجيل الدخول للمدير الإداري</p>
+                            </div>
+
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">اسم المدير</label>
+                                    <input type="text" wire:model="adminName" class="w-full bg-slate-50 border-0 rounded-2xl py-4 px-6 font-bold text-slate-800 focus:ring-4 focus:ring-emerald-100 transition-all outline-none" placeholder="الاسم الكامل">
+                                    @error('adminName') <span class="text-red-500 text-[10px] font-bold mt-1 block">{{ $message }}</span> @enderror
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">البريد الإلكتروني الرسمي</label>
+                                    <input type="email" wire:model="adminEmail" class="w-full bg-slate-50 border-0 rounded-2xl py-4 px-6 font-bold text-slate-800 focus:ring-4 focus:ring-emerald-100 transition-all outline-none" placeholder="admin@hospital.com">
+                                    @error('adminEmail') <span class="text-red-500 text-[10px] font-bold mt-1 block">{{ $message }}</span> @enderror
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">رقم هاتف المدير</label>
+                                    <input type="text" wire:model="adminPhone" class="w-full bg-slate-50 border-0 rounded-2xl py-4 px-6 font-bold text-slate-800 focus:ring-4 focus:ring-emerald-100 transition-all outline-none" placeholder="05XXXXXXXX">
+                                    @error('adminPhone') <span class="text-red-500 text-[10px] font-bold mt-1 block">{{ $message }}</span> @enderror
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">كلمة المرور</label>
+                                    <input type="password" wire:model="adminPassword" class="w-full bg-slate-50 border-0 rounded-2xl py-4 px-6 font-bold text-slate-800 focus:ring-4 focus:ring-emerald-100 transition-all outline-none" placeholder="••••••••">
+                                    @error('adminPassword') <span class="text-red-500 text-[10px] font-bold mt-1 block">{{ $message }}</span> @enderror
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end gap-4 mt-12 pt-8 border-t border-slate-100">
+                        <button wire:click="$set('showModal', false)" class="px-10 py-5 bg-slate-50 text-slate-500 rounded-2xl font-black hover:bg-slate-100 transition-all">إلغاء</button>
+                        <button wire:click="saveHospital" class="px-16 py-5 bg-blue-600 text-white rounded-2xl font-black shadow-2xl shadow-blue-100 hover:bg-blue-700 transition-all active:scale-95">حفظ وتفعيل المشفى ✨</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+</div>

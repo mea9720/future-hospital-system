@@ -17,104 +17,118 @@ new #[Layout('layouts.guest')] class extends Component
     }
 }; ?>
 
-<div class="fixed inset-0 flex flex-col lg:flex-row font-sans" dir="rtl">
+<div class="fixed inset-0 flex flex-col lg:flex-row font-sans bg-white" dir="rtl">
     
-    <div class="hidden lg:flex lg:w-1/2 bg-blue-600 relative overflow-hidden items-center justify-center p-12">
-        <div class="absolute top-0 right-0 w-96 h-96 bg-blue-500 rounded-full -mr-20 -mt-20 opacity-50 blur-3xl"></div>
-        <div class="absolute bottom-0 left-0 w-64 h-64 bg-blue-400 rounded-full -ml-10 -mb-10 opacity-30 blur-2xl"></div>
-        
-        <div class="relative z-10 text-center">
-            <div class="inline-block p-4 bg-white/10 backdrop-blur-xl rounded-[2.5rem] mb-8 border border-white/20 shadow-2xl">
-                <span class="text-8xl block transform -rotate-12 animate-bounce">🩺</span>
+    {{-- Side Panel --}}
+    <div class="hidden lg:flex lg:w-[38%] bg-slate-950 relative overflow-hidden items-center justify-center p-16">
+        <div class="absolute inset-0 bg-gradient-to-br from-blue-600/10 via-transparent to-indigo-600/10 animate-pulse"></div>
+        <div class="absolute inset-0 opacity-[0.02]" style="background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 24px 24px;"></div>
+
+        <div class="relative z-10 w-full max-w-sm">
+            <div class="inline-flex items-center gap-2 px-4 py-2 bg-white/5 backdrop-blur-xl rounded-xl border border-white/10 mb-10">
+                <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-black italic text-xs">H</div>
+                <span class="text-white font-bold tracking-widest uppercase text-[9px]">Healing Platform</span>
             </div>
-            <h1 class="text-5xl font-black text-white mb-6 leading-tight">نظام إدارة<br>مشفى المستقبل الذكي</h1>
-            <p class="text-blue-100 text-xl max-w-md mx-auto leading-relaxed">
-                مرحباً بك في واجهة التحكم. نحن نسهل عليك رعاية أبطالنا الصغار بأحدث التقنيات.
+
+            <h1 class="text-3xl md:text-4xl font-black text-white mb-6 leading-tight">
+                مستقبل الرعاية الصحية <br>
+                <span class="text-blue-400">يبدأ من هنا</span>
+            </h1>
+            
+            <p class="text-slate-400 text-base leading-relaxed mb-10 opacity-80">
+                سجل دخولك للوصول إلى شبكة طبية موحدة تضع صحة الإنسان في المقام الأول دائماً.
             </p>
+
+            <div class="space-y-4">
+                <div class="flex items-start gap-4 p-4 rounded-2xl bg-white/[0.03] border border-white/[0.05]">
+                    <span class="text-xl">🛡️</span>
+                    <div>
+                        <div class="text-white font-bold text-xs mb-1">تشفير متطور</div>
+                        <div class="text-slate-500 text-[10px] leading-normal">حماية كاملة لبيانات المرضى والسجلات الطبية</div>
+                    </div>
+                </div>
+                <div class="flex items-start gap-4 p-4 rounded-2xl bg-white/[0.03] border border-white/[0.05]">
+                    <span class="text-xl">⚡</span>
+                    <div>
+                        <div class="text-white font-bold text-xs mb-1">أداء فوري</div>
+                        <div class="text-slate-500 text-[10px] leading-normal">إدارة سريعة للمواعيد والتقارير الطبية</div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
-    <div class="w-full lg:w-1/2 bg-gray-50 flex items-center justify-center p-6 md:p-12">
+    {{-- Form Panel --}}
+    <div class="w-full lg:w-[62%] flex items-center justify-center p-8 md:p-16">
         <div class="w-full max-w-md">
             
-            <div class="lg:hidden text-center mb-8 flex justify-center">
-                <x-application-logo />
+            <div class="lg:hidden flex items-center justify-center gap-2 mb-10">
+                <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white font-black italic">H</div>
+                <span class="text-xl font-black text-slate-800">منصة الشفاء</span>
             </div>
 
-            <div class="bg-white rounded-[2.5rem] shadow-2xl shadow-blue-100/50 p-8 md:p-10 border border-white">
-                <div class="mb-10">
-                    <h3 class="text-3xl font-black text-gray-800 mb-2">تسجيل الدخول</h3>
-                    <p class="text-gray-400 font-medium">أدخل بياناتك للوصول إلى لوحة التحكم</p>
+            <div class="mb-10 text-center lg:text-right">
+                <h2 class="text-3xl font-black text-slate-900 mb-3">مرحباً بك مجدداً</h2>
+                <p class="text-slate-500 text-sm font-medium">أدخل بياناتك للمتابعة والوصول إلى لوحة التحكم</p>
+            </div>
+
+            <x-auth-session-status class="mb-8" :status="session('status')" />
+
+            <form wire:submit="login" class="space-y-6">
+                {{-- Field: Login --}}
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-slate-500 mr-2 uppercase tracking-wider">اسم المستخدم / البريد</label>
+                    <div class="relative group">
+                        <input wire:model="form.login" type="text" required autofocus
+                            class="w-full px-6 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl focus:ring-0 focus:border-blue-600 focus:bg-white transition-all duration-300 placeholder-slate-300 font-bold text-slate-700 text-left"
+                            dir="ltr"
+                            placeholder="username or email">
+                    </div>
+                    <x-input-error :messages="$errors->get('form.login')" class="mr-2" />
                 </div>
 
-                <x-auth-session-status class="mb-6" :status="session('status')" />
-
-                <form wire:submit="login" class="space-y-6">
-                    <div class="space-y-3">
-                        <label class="text-sm font-bold text-gray-700 mr-2 flex items-center gap-2">
-                            <span>📱</span>
-                            <span>رقم الهاتف أو البريد الإلكتروني</span>
-                        </label>
-                        <div class="relative group">
-                            <input wire:model="form.login" type="text" required autofocus
-                                class="w-full px-7 py-5 bg-gray-50 border border-gray-100 rounded-[1.5rem] focus:ring-4 focus:ring-blue-100 focus:bg-white transition-all duration-300 placeholder-gray-400 font-medium text-left"
-                                dir="ltr"
-                                placeholder="9X XXXX XXX  أو  example@mail.com">
-                            <div class="absolute inset-y-0 right-5 flex items-center pointer-events-none opacity-20 group-focus-within:opacity-100 transition-opacity">
-                                🔍
-                            </div>
-                        </div>
-                        <x-input-error :messages="$errors->get('form.login')" class="mr-2" />
+                {{-- Field: Password --}}
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center mr-2">
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">كلمة المرور</label>
+                        @if (Route::has('password.request'))
+                            <a href="{{ route('password.request') }}" class="text-[10px] font-bold text-blue-500 hover:text-blue-700">نسيت الكلمة؟</a>
+                        @endif
                     </div>
-
-                    <div class="space-y-2">
-                        <div class="flex justify-between items-center mr-2">
-                            <label class="text-sm font-bold text-gray-600">كلمة المرور</label>
-                            @if (Route::has('password.request'))
-                                <a href="{{ route('password.request') }}" class="text-xs font-bold text-blue-500 hover:text-blue-700 transition-colors">نسيت الكلمة؟</a>
-                            @endif
-                        </div>
+                    <div class="relative group">
                         <input wire:model="form.password" type="password" required
-                            class="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-4 focus:ring-blue-100 transition-all duration-300 placeholder-gray-400"
-                            placeholder="••••••••">
-                        <x-input-error :messages="$errors->get('form.password')" class="mr-2" />
+                            class="w-full px-6 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl focus:ring-0 focus:border-blue-600 focus:bg-white transition-all duration-300 placeholder-slate-300 font-bold"
+                            placeholder="••••••••••••">
                     </div>
+                    <x-input-error :messages="$errors->get('form.password')" class="mr-2" />
+                </div>
 
-                    <div class="flex items-center mr-2">
-                        <input wire:model="form.remember" id="remember" type="checkbox" 
-                            class="w-5 h-5 rounded-lg border-gray-200 text-blue-600 focus:ring-blue-500 transition-all">
-                        <label for="remember" class="ms-3 text-sm font-medium text-gray-500 cursor-pointer select-none">ابقَ مسجلاً للدخول</label>
-                    </div>
+                {{-- Remember Me --}}
+                <div class="flex items-center px-1">
+                    <input wire:model="form.remember" id="remember" type="checkbox" 
+                        class="w-5 h-5 rounded-md border-slate-200 text-blue-600 focus:ring-blue-500/20 cursor-pointer">
+                    <label for="remember" class="ms-3 text-xs font-bold text-slate-400 cursor-pointer select-none">تذكرني على هذا الجهاز</label>
+                </div>
 
-                    <button type="submit" wire:loading.attr="disabled"
-                        class="w-full group relative flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white py-5 rounded-2xl font-black text-lg shadow-xl shadow-blue-200 transition-all hover:-translate-y-1 active:scale-[0.98] disabled:opacity-80 disabled:cursor-wait">
-                        
-                        <span wire:loading.remove>تسجيل الدخول</span>
-                        
-                        <div wire:loading class="flex items-center gap-2">
-                            <svg class="animate-spin h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
-                              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                            </svg>
-                            <span>جاري التحميل...</span>
-                        </div>
+                {{-- Login Button --}}
+                <button type="submit" wire:loading.attr="disabled"
+                    class="w-full bg-slate-900 text-white py-5 rounded-2xl font-black text-base shadow-xl shadow-slate-200 hover:bg-blue-600 hover:-translate-y-1 transition-all active:scale-[0.98] disabled:opacity-80">
+                    <span wire:loading.remove>دخول النظام الآمن 🔒</span>
+                    <span wire:loading class="flex items-center justify-center gap-3">
+                        <svg class="animate-spin h-5 w-5 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                        <span>جاري الدخول...</span>
+                    </span>
+                </button>
 
-                        <svg wire:loading.remove class="w-6 h-6 mr-2 transition-transform group-hover:-translate-x-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
-                        </svg>
-                    </button>
+                <div class="text-center pt-6">
+                    <p class="text-slate-400 text-[11px] font-bold mb-3 uppercase tracking-widest">ليس لديك حساب؟</p>
+                    <a href="{{ route('register') }}" wire:navigate class="text-blue-600 font-black text-xs hover:underline uppercase tracking-wider">إنشاء حساب مريض جديد ✨</a>
+                </div>
+            </form>
 
-                    <div class="text-center pt-4">
-                        <p class="text-gray-500 font-medium">ليس لديك حساب؟ 
-                            <a href="{{ route('register') }}" wire:navigate class="text-blue-600 font-black hover:underline transition-all">إنشاء حساب مريض جديد</a>
-                        </p>
-                    </div>
-                </form>
+            <div class="mt-20 text-center opacity-30">
+                <p class="text-[9px] font-black text-slate-400 uppercase tracking-[0.3em]">&copy; {{ date('Y') }} Unified Healing Portal</p>
             </div>
-
-            <p class="text-center mt-10 text-gray-400 text-sm font-medium">
-                &copy; {{ date('Y') }} مشفى المستقبل للأطفال. جميع الحقوق محفوظة.
-            </p>
         </div>
     </div>
 </div>

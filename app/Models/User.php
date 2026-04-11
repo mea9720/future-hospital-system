@@ -14,6 +14,15 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    protected static function booted()
+    {
+        if (auth()->check() && auth()->user()->role !== 'super_admin' && auth()->user()->hospital_id) {
+            static::addGlobalScope('hospital', function (\Illuminate\Database\Eloquent\Builder $builder) {
+                $builder->where('hospital_id', auth()->user()->hospital_id);
+            });
+        }
+    }
+
     /**
      * The attributes that are mass assignable.
      *
@@ -24,10 +33,22 @@ class User extends Authenticatable
         'email',
         'phone',
         'password',
-        'role', // تم إضافة هذا السطر للسماح بحفظ الرتبة
+        'role',
         'doctor_id',
+        'hospital_id',
         'specialization',
+        'rating',
+        'reviews_count',
+        'experience_years',
     ];
+
+    /**
+     * Get the hospital this user belongs to.
+     */
+    public function hospital()
+    {
+        return $this->belongsTo(Hospital::class);
+    }
 
     /**
      * Get the doctor this nurse belongs to.

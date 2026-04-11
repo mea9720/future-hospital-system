@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Livewire\SuperAdmin;
+
+use App\Models\Hospital;
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
+use Livewire\Component;
+use Livewire\WithFileUploads;
+use Livewire\Attributes\Layout;
+
+class HospitalManager extends Component
+{
+    use WithFileUploads;
+
+    public $hospitals;
+    public $showModal = false;
+    
+    // Hospital Data
+    public $hospitalId = null;
+    public $name, $address, $phone, $logo;
+    
+    // Admin User Data (for new hospital)
+    public $adminName, $adminEmail, $adminPhone, $adminPassword;
+
+    protected $rules = [
+        'name' => 'required|min:3',
+        'adminName' => 'required_without:hospitalId',
+        'adminEmail' => 'required_without:hospitalId|email|unique:users,email',
+        'adminPhone' => 'required_without:hospitalId|unique:users,phone',
+        'adminPassword' => 'required_without:hospitalId|min:6',
+    ];
+
+    #[Layout('layouts.app')]
+    public function render()
+    {
+        $this->hospitals = Hospital::withCount(['users' => function($q) {
+            $q->where('role', 'doctor');
+        }])->get();
+
+        return view('livewire.super-admin.hospital-manager');
+    }
+
+    public function openModal()
+    {
+        $this->reset(['hospitalId', 'name', 'address', 'phone', 'logo', 'adminName', 'adminEmail', 'adminPhone', 'adminPassword']);
+        $this->showModal = true;
+    }
+
+    public function saveHospital()
+    {
+        $this->validate();
+
+        $hospital = Hospital::create([
+            'name' => $this->name,
+            'address' => $this->address,
+            'phone' => $this->phone,
+        ]);
+
+        // Create the Hospital Manager
+        User::create([
+            'name' => $this->adminName,
+            'email' => $this->adminEmail,
+            'phone' => $this->adminPhone,
+            'password' => Hash::make($this->adminPassword),
+            'role' => 'admin',
+            'hospital_id' => $hospital->id,
+        ]);
+
+        $this->showModal = false;
+        session()->flash('success', 'تم إضافة المشفى ومدير النظام بنجاح.');
+    }
+
+    public function toggleStatus($id)
+    {
+        $hospital = Hospital::findOrFail($id);
+        $hospital->is_active = !$hospital->is_active;
+        $hospital->save();
+    }
+}

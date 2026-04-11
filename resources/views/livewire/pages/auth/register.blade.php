@@ -16,7 +16,7 @@ new #[Layout('layouts.guest')] class extends Component
     public string $phone = '';
     public string $password = '';
     public string $password_confirmation = '';
-    public string $registrationMethod = 'phone'; // الافتراضي هو الهاتف
+    public string $registrationMethod = 'phone'; 
 
     public function register(): void
     {
@@ -35,9 +35,9 @@ new #[Layout('layouts.guest')] class extends Component
             'name.required' => 'الاسم مطلوب.',
             'email.required' => 'البريد الإلكتروني مطلوب.',
             'email.unique' => 'هذا البريد مسجل مسبقاً لدينا.',
-            'email.regex' => 'عذراً، يجب تسجيل الحساب باستخدام بريد Gmail فقط (example@gmail.com).',
+            'email.regex' => 'عذراً، يجب تسجيل الحساب باستخدام بريد Gmail فقط.',
             'phone.required' => 'رقم الهاتف مطلوب.',
-            'phone.regex' => 'رقم الهاتف يجب أن يتكون من 9 أرقام فقط.',
+            'phone.regex' => 'رقم الهاتف يجب أن يتكون من 9 أرقام.',
             'password.required' => 'كلمة المرور مطلوبة.',
             'password.confirmed' => 'كلمات المرور غير متطابقة.',
         ]);
@@ -52,7 +52,7 @@ new #[Layout('layouts.guest')] class extends Component
         if ($this->registrationMethod === 'phone') {
             $fullPhone = '+963' . $this->phone;
             if (User::where('phone', $fullPhone)->exists()) {
-                $this->addError('phone', 'رقم الهاتف مسجل مسبقاً لدينا.');
+                $this->addError('phone', 'رقم الهاتف مسجل مسبقاً.');
                 return;
             }
             $userData['phone'] = $fullPhone;
@@ -62,7 +62,6 @@ new #[Layout('layouts.guest')] class extends Component
 
         $user = User::create($userData);
 
-        // إنشاء أو تحديث سجل المريض
         Patient::create([
             'phone' => $fullPhone,
             'name' => $this->name,
@@ -70,89 +69,140 @@ new #[Layout('layouts.guest')] class extends Component
         ]);
 
         event(new Registered($user));
-
         Auth::login($user);
-
         $this->redirect('/book', navigate: true);
     }
 }; ?>
 
-<div class="max-w-md mx-auto" dir="rtl">
-    <div class="text-center mb-8">
-        <h2 class="text-3xl font-black text-blue-600">إنشاء حساب جديد</h2>
-        <p class="text-gray-500 mt-2">اختر الطريقة الأنسب لك لإنشاء حسابك الطبي</p>
-    </div>
+<div class="lg:h-screen flex flex-col lg:flex-row font-sans bg-white overflow-hidden" dir="rtl">
+    
+    {{-- Decorative Side Panel --}}
+    <div class="hidden lg:flex lg:w-[38%] bg-slate-950 relative overflow-hidden items-center justify-center p-16">
+        <div class="absolute inset-0 bg-gradient-to-br from-blue-600/10 via-transparent to-indigo-600/10 animate-pulse"></div>
+        <div class="absolute inset-0 opacity-[0.02]" style="background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 24px 24px;"></div>
 
-    {{-- Toggle Method --}}
-    <div class="flex p-1 bg-gray-100 rounded-2xl mb-6 shadow-inner">
-        <button type="button" @click="$wire.set('registrationMethod', 'phone')" 
-                :class="$wire.registrationMethod === 'phone' ? 'bg-white text-blue-600 shadow-md' : 'text-gray-400'"
-                class="flex-1 py-3 rounded-xl font-black transition-all flex items-center justify-center gap-2">
-            <span>📱</span> <span>رقم الهاتف</span>
-        </button>
-        <button type="button" @click="$wire.set('registrationMethod', 'email')" 
-                :class="$wire.registrationMethod === 'email' ? 'bg-white text-blue-600 shadow-md' : 'text-gray-400'"
-                class="flex-1 py-3 rounded-xl font-black transition-all flex items-center justify-center gap-2 text-sm">
-            <span>📧</span> <span>البريد الإلكتروني</span>
-        </button>
-    </div>
-
-    <form wire:submit="register" class="bg-white p-8 rounded-[2rem] shadow-xl shadow-blue-50/50 border border-blue-100">
-        <!-- Name -->
-        <div class="mb-5">
-            <label for="name" class="block text-sm font-bold text-gray-700 mb-2">الاسم الكامل</label>
-            <input wire:model="name" id="name" type="text" class="w-full rounded-xl border-gray-200 bg-gray-50 px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none transition-all" required autofocus autocomplete="name" placeholder="مثال: أحمد محمد" />
-            @error('name') <span class="text-red-500 text-xs mt-1 block">{{ $message }}</span> @enderror
-        </div>
-
-        @if($registrationMethod === 'email')
-            <!-- Email -->
-            <div class="mb-5 animate-in fade-in slide-in-from-right-4 duration-300">
-                <label for="email" class="block text-sm font-bold text-gray-700 mb-2">البريد الإلكتروني</label>
-                <input wire:model="email" id="email" type="email" class="w-full rounded-xl border-gray-200 bg-gray-50 px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none transition-all text-left" dir="ltr" required placeholder="example@mail.com" />
-                @error('email') <span class="text-red-500 text-xs mt-1 block">{{ $message }}</span> @enderror
+        <div class="relative z-10 w-full max-w-sm">
+            <div class="inline-flex items-center gap-2 px-4 py-2 bg-white/5 backdrop-blur-xl rounded-xl border border-white/10 mb-10">
+                <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-black italic text-xs">H</div>
+                <span class="text-white font-bold tracking-widest uppercase text-[9px]">Healing Platform</span>
             </div>
-        @else
-            <!-- Phone Number -->
-            <div class="mb-5 animate-in fade-in slide-in-from-left-4 duration-300">
-                <label for="phone" class="block text-sm font-bold text-gray-700 mb-2">رقم الهاتف (الواتس آب)</label>
-                <div class="flex relative">
-                    <input wire:model="phone" id="phone" type="tel" maxlength="9" pattern="[0-9]{9}"
-                        oninput="this.value = this.value.replace(/[^0-9]/g, '').substring(0, 9);"
-                        class="w-full rounded-xl border-gray-200 bg-gray-50 pr-4 pl-20 py-3 focus:ring-2 focus:ring-blue-500 outline-none transition-all text-left" 
-                        dir="ltr" required placeholder="9X XXXX XXX" />
-                    <div class="absolute left-0 top-0 bottom-0 px-4 bg-blue-100 border-y border-l border-gray-200 rounded-l-xl flex items-center justify-center text-blue-800 font-bold" dir="ltr">
-                        +963
+
+            <h1 class="text-3xl md:text-4xl font-black text-white mb-6 leading-tight text-right">
+                أهلاً بك في <br>
+                <span class="text-blue-400">مجتمعنا الطبي</span>
+            </h1>
+            
+            <p class="text-slate-400 text-base leading-relaxed mb-10 opacity-80 text-right">
+                انضم إلينا الآن لتجربة أسرع وأذكى نظام لحجز المواعيد الطبية في المنطقة.
+            </p>
+
+            <div class="space-y-4">
+                <div class="flex items-start gap-4 p-4 rounded-2xl bg-white/[0.03] border border-white/[0.05]">
+                    <span class="text-xl">🏥</span>
+                    <div class="text-right">
+                        <div class="text-white font-bold text-xs mb-1">تغطية شاملة</div>
+                        <div class="text-slate-500 text-[10px] leading-normal">الوصول لأفضل المشافي والمستوصفات</div>
                     </div>
                 </div>
-                @error('phone') <span class="text-red-500 text-xs mt-1 block">{{ $message }}</span> @enderror
+                <div class="flex items-start gap-4 p-4 rounded-2xl bg-white/[0.03] border border-white/[0.05]">
+                    <span class="text-xl">👩‍⚕️</span>
+                    <div class="text-right">
+                        <div class="text-white font-bold text-xs mb-1">أطباء متميزون</div>
+                        <div class="text-slate-500 text-[10px] leading-normal">تواصل مع أفضل الاستشاريين في كافة المجالات</div>
+                    </div>
+                </div>
             </div>
-        @endif
-
-        <!-- Password -->
-        <div class="mb-5">
-            <label for="password" class="block text-sm font-bold text-gray-700 mb-2">كلمة المرور</label>
-            <input wire:model="password" id="password" type="password" class="w-full rounded-xl border-gray-200 bg-gray-50 px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none transition-all" required autocomplete="new-password" placeholder="••••••••" />
-            @error('password') <span class="text-red-500 text-xs mt-1 block">{{ $message }}</span> @enderror
         </div>
+    </div>
 
-        <!-- Confirm Password -->
-        <div class="mb-6">
-            <label for="password_confirmation" class="block text-sm font-bold text-gray-700 mb-2">تأكيد كلمة المرور</label>
-            <input wire:model="password_confirmation" id="password_confirmation" type="password" class="w-full rounded-xl border-gray-200 bg-gray-50 px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none transition-all" required autocomplete="new-password" placeholder="••••••••" />
+    {{-- Registration Form Panel --}}
+    <div class="w-full lg:w-[62%] h-full flex items-center justify-center p-6 md:p-12 lg:p-16 bg-white overflow-y-auto custom-scrollbar">
+        <div class="w-full max-w-md py-12">
+            
+            {{-- Mobile Logo --}}
+            <div class="lg:hidden flex items-center justify-center gap-2 mb-10">
+                <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white font-black italic">H</div>
+                <span class="text-xl font-black text-slate-800">منصة الشفاء</span>
+            </div>
+
+            <div class="mb-10 text-center lg:text-right">
+                <h2 class="text-3xl font-black text-slate-900 mb-3 tracking-tight text-center lg:text-right">إنشاء حساب جديد ✨</h2>
+                <p class="text-slate-500 text-sm font-medium text-center lg:text-right">قم بتعبئة بياناتك للبدء في حجز مواعيدك الطبية</p>
+            </div>
+
+            {{-- Method Selection (Matches Login Feel) --}}
+            <div class="flex p-1.5 bg-slate-100 rounded-[1.25rem] mb-10">
+                <button type="button" wire:click="$set('registrationMethod', 'phone')" 
+                        class="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-black text-xs transition-all {{ $registrationMethod === 'phone' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-400 hover:text-slate-600' }}">
+                    <span>📱</span> <span>عبر الهاتف</span>
+                </button>
+                <button type="button" wire:click="$set('registrationMethod', 'email')" 
+                        class="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-black text-xs transition-all {{ $registrationMethod === 'email' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-400 hover:text-slate-600' }}">
+                    <span>📧</span> <span>عبر البريد</span>
+                </button>
+            </div>
+
+            <form wire:submit="register" class="space-y-6">
+                <!-- Name -->
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-slate-500 mr-2 uppercase tracking-wider">الاسم الكامل</label>
+                    <input wire:model="name" type="text" required autofocus class="w-full px-6 py-4 bg-white border-2 border-slate-100 rounded-2xl focus:ring-0 focus:border-blue-600 focus:bg-white transition-all font-bold text-slate-700 shadow-sm" placeholder="أدخل اسمك الثلاثي" />
+                    <x-input-error :messages="$errors->get('name')" class="mr-2" />
+                </div>
+
+                @if($registrationMethod === 'email')
+                    <!-- Email -->
+                    <div class="space-y-2 animate-in fade-in slide-in-from-right-2 duration-300">
+                        <label class="text-xs font-bold text-slate-500 mr-2 uppercase tracking-wider">البريد الإلكتروني (Gmail)</label>
+                        <input wire:model="email" type="email" required class="w-full px-6 py-4 bg-white border-2 border-slate-100 rounded-2xl focus:ring-0 focus:border-blue-600 focus:bg-white transition-all font-bold text-slate-700 text-left shadow-sm" dir="ltr" placeholder="example@gmail.com" />
+                        <x-input-error :messages="$errors->get('email')" class="mr-2" />
+                    </div>
+                @else
+                    <!-- Phone Number -->
+                    <div class="space-y-2 animate-in fade-in slide-in-from-left-2 duration-300">
+                        <label class="text-xs font-bold text-slate-500 mr-2 uppercase tracking-wider">رقم الهاتف (الواتس آب)</label>
+                        <div class="relative flex items-center">
+                            <input wire:model="phone" type="tel" maxlength="9" pattern="[0-9]{9}" oninput="this.value = this.value.replace(/[^0-9]/g, '').substring(0, 9);"
+                                class="w-full px-6 py-4 bg-white border-2 border-slate-100 rounded-2xl focus:ring-0 focus:border-blue-600 focus:bg-white transition-all font-bold text-slate-700 text-left pr-20 shadow-sm" 
+                                dir="ltr" required placeholder="9XXXXXXXX" />
+                            <div class="absolute right-0 top-0 bottom-0 px-5 bg-blue-50 text-blue-600 font-black flex items-center border-l-2 border-slate-100 rounded-r-2xl" dir="ltr">+963</div>
+                        </div>
+                        <x-input-error :messages="$errors->get('phone')" class="mr-2" />
+                    </div>
+                @endif
+
+                <!-- Passwords -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold text-slate-500 mr-2 uppercase tracking-wider">كلمة المرور</label>
+                        <input wire:model="password" type="password" required class="w-full px-6 py-4 bg-white border-2 border-slate-100 rounded-2xl focus:ring-0 focus:border-blue-600 focus:bg-white transition-all font-bold placeholder-slate-200 shadow-sm" placeholder="••••••••" />
+                        <x-input-error :messages="$errors->get('password')" class="mr-2" />
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold text-slate-500 mr-2 uppercase tracking-wider">تأكيد الكلمة</label>
+                        <input wire:model="password_confirmation" type="password" required class="w-full px-6 py-4 bg-white border-2 border-slate-100 rounded-2xl focus:ring-0 focus:border-blue-600 focus:bg-white transition-all font-bold placeholder-slate-200 shadow-sm" placeholder="••••••••" />
+                    </div>
+                </div>
+
+                <div class="pt-6">
+                    <button type="submit" wire:loading.attr="disabled" class="w-full bg-slate-900 text-white py-5 rounded-2xl font-black text-base shadow-xl shadow-slate-200 hover:bg-blue-600 hover:-translate-y-1 transition-all active:scale-[0.98] disabled:opacity-80">
+                        <span wire:loading.remove>تأكيد إنشاء الحساب 🚀</span>
+                        <span wire:loading class="flex items-center justify-center gap-3">
+                            <svg class="animate-spin h-5 w-5 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                            <span>جاري معالجة الطلب...</span>
+                        </span>
+                    </button>
+                </div>
+
+                <div class="text-center pt-8 border-t border-slate-100">
+                    <p class="text-slate-400 text-[11px] font-bold mb-3 uppercase tracking-widest">لديك حساب بالفعل؟</p>
+                    <a href="{{ route('login') }}" wire:navigate class="text-blue-600 font-black text-xs hover:underline uppercase tracking-wider">تسجيل الدخول الآن ✨</a>
+                </div>
+            </form>
+
+            <div class="mt-16 text-center opacity-30">
+                <p class="text-[9px] font-black text-slate-400 uppercase tracking-[0.3em]">&copy; {{ date('Y') }} Unified Healing Portal</p>
+            </div>
         </div>
-
-        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-4 rounded-xl transition-all shadow-lg hover:shadow-blue-500/30 flex justify-center items-center gap-2 group">
-            <span wire:loading.remove wire:target="register">إنشاء الحساب</span>
-            <span wire:loading wire:target="register">جاري الإنشاء...</span>
-            <svg wire:loading.remove class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-        </button>
-
-        <div class="text-center mt-6">
-            <a class="text-sm font-bold text-gray-500 hover:text-blue-600 transition" href="{{ route('login') }}" wire:navigate>
-                لديك حساب مسبقاً؟ تسجيل الدخول
-            </a>
-        </div>
-    </form>
+    </div>
 </div>
-

@@ -5,20 +5,26 @@
             <p class="text-gray-500">{{ now()->translatedFormat('l، j F Y') }}</p>
         </div>
         
-        <div class="flex gap-3 overflow-x-auto pb-2 w-full md:w-auto">
-            <div class="bg-blue-50 p-4 rounded-2xl border border-blue-100 text-center min-w-[120px] flex-1">
+        <div class="flex flex-wrap gap-3 items-center w-full md:w-auto">
+            {{-- زر عرض شاشة النداء --}}
+            <a href="{{ route('public.screen', auth()->id()) }}" target="_blank" class="flex-1 md:flex-none flex items-center justify-center gap-2 bg-slate-900 text-white px-6 py-4 rounded-2xl font-black text-xs hover:bg-slate-800 transition-all shadow-xl shadow-slate-200">
+                <span>عرض شاشة النداء العامة</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            </a>
+
+            <div class="bg-blue-50 p-4 rounded-2xl border border-blue-100 text-center min-w-[100px] flex-1">
                 <span class="block text-blue-600 font-bold text-xl">{{ $stats['total_booked'] }}</span>
-                <span class="text-xs text-blue-400">إجمالي الحجوزات</span>
+                <span class="text-[10px] text-blue-400 font-black uppercase">إجمالي الحجوزات</span>
             </div>
 
-            <div class="bg-green-50 p-4 rounded-2xl border border-green-100 text-center min-w-[120px] flex-1">
+            <div class="bg-green-50 p-4 rounded-2xl border border-green-100 text-center min-w-[100px] flex-1">
                 <span class="block text-green-600 font-bold text-xl">{{ $stats['completed'] }}</span>
-                <span class="text-xs text-green-400">تم فحصهم</span>
+                <span class="text-[10px] text-green-400 font-black uppercase tracking-tighter">تم فحصهم</span>
             </div>
 
-            <div class="bg-red-50 p-4 rounded-2xl border border-red-100 text-center min-w-[120px] flex-1 ring-2 ring-red-200">
+            <div class="bg-red-50 p-4 rounded-2xl border border-red-100 text-center min-w-[100px] flex-1 ring-2 ring-red-100">
                 <span class="block text-red-600 font-bold text-xl">{{ $stats['remaining'] }}</span>
-                <span class="text-xs text-red-400">المتبقي حالياً</span>
+                <span class="text-[10px] text-red-400 font-black uppercase tracking-tighter">المتبقي حالياً</span>
             </div>
         </div>
     </div>

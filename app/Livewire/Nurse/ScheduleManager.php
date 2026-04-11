@@ -82,18 +82,34 @@ class ScheduleManager extends Component
      */
     public function deleteSpecificAppointment($id)
         {
-        $appointment = Appointment::find($id);
+        $appointment = Appointment::with('doctor')->find($id);
         
         if ($appointment) {
             // إذا كان الموعد محجوزاً (waiting)، نعيده متاحاً (available)
             if ($appointment->status === 'waiting') {
+                $doctorId = $appointment->doctor_id;
+
                 $appointment->update([
                     'patient_name' => null,
                     'patient_phone' => null,
                     'status' => 'available',
                     'queue_number' => null, // تصفير رقم الدور أيضاً
                 ]);
-                session()->flash('success', "تم إلغاء الحجز وإعادة الموعد متاحاً.");
+
+                // إرسال تنبيهات للمرضى الذين طلبوا إبلاغهم
+                $waitlist = \App\Models\AvailabilityRequest::where('doctor_id', $doctorId)
+                    ->where('is_notified', false)
+                    ->with('user')
+                    ->get();
+
+                foreach ($waitlist as $request) {
+                    if ($request->user) {
+                        $request->user->notify(new \App\Notifications\AppointmentSlotAvailableNotification($appointment));
+                        $request->update(['is_notified' => true]);
+                    }
+                }
+
+                session()->flash('success', "تم إلغاء الحجز وإعادة الموعد متاحاً وإخطار المسجلين في قائمة الانتظار.");
             } else {
                 // إذا كان الموعد متاحاً أصلاً، نحذفه نهائياً من الجدول
                 $appointment->delete();
@@ -167,6 +183,7 @@ class ScheduleManager extends Component
             if (!in_array($timeString, $existingTimes)) {
                 $newSlots[] = [
                     'doctor_id'        => $this->selectedDoctorId,
+                    'hospital_id'      => auth()->user()->hospital_id,
                     'appointment_time' => $timeString,
                     'status'           => 'available',
                     'created_at'       => now(),
@@ -178,7 +195,31 @@ class ScheduleManager extends Component
 
         if (count($newSlots) > 0) {
             DB::transaction(fn() => Appointment::insert($newSlots));
-            session()->flash('success', "تم توليد " . count($newSlots) . " موعد جديد.");
+            
+            // إخطار المرضى في قائمة الانتظار بتوفر مواعيد جديدة
+            $firstSlotTime = Carbon::parse($newSlots[0]['appointment_time'])->format('Y-m-d');
+            $doctor = User::find($this->selectedDoctorId);
+            
+            $waitlist = \App\Models\AvailabilityRequest::where('doctor_id', $this->selectedDoctorId)
+                ->where('is_notified', false)
+                ->get();
+
+            if ($waitlist->count() > 0) {
+                // نأخذ عينة من المواعيد الجديدة للإشعار
+                $sampleAppointment = Appointment::where('doctor_id', $this->selectedDoctorId)
+                    ->whereDate('appointment_time', $firstSlotTime)
+                    ->latest()
+                    ->first();
+
+                foreach ($waitlist as $request) {
+                    if ($request->user) {
+                        $request->user->notify(new \App\Notifications\AppointmentSlotAvailableNotification($sampleAppointment));
+                        $request->update(['is_notified' => true]);
+                    }
+                }
+            }
+
+            session()->flash('success', "تم توليد " . count($newSlots) . " موعد جديد وإخطار المسجلين في قائمة الانتظار.");
         } else {
             session()->flash('error', "لا توجد خانات زمنية جديدة متاحة في هذا النطاق.");
         }
@@ -215,9 +256,9 @@ public function bookAppointment()
 
     try {
         DB::transaction(function () use ($appointment) {
-            // 1. إنشاء المريض
+            // 1. إنشاء المريض محصوراً بالمشفى الحالي
             $patient = Patient::firstOrCreate(
-                ['phone' => $this->patient_phone],
+                ['phone' => $this->patient_phone, 'hospital_id' => auth()->user()->hospital_id],
                 ['name' => $this->patient_name]
             );
 

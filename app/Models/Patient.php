@@ -10,12 +10,22 @@ class Patient extends Model
 
     // هذا السطر هو "تصريح الدخول" للبيانات. بدونه، الجدول سيبقى فارغاً دائماً.
     protected $fillable = [
+        'hospital_id',
         'name',
         'phone',
         'email',
         'dob',
         'medical_history'
     ];
+
+    protected static function booted()
+    {
+        if (auth()->check() && auth()->user()->hospital_id) {
+            static::addGlobalScope('hospital', function (\Illuminate\Database\Eloquent\Builder $builder) {
+                $builder->where('hospital_id', auth()->user()->hospital_id);
+            });
+        }
+    }
 
     public function appointments()
     {

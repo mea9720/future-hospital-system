@@ -45,7 +45,11 @@
                             {{ $patient->created_at->format('Y-m-d') }}
                         </td>
                         <td class="px-6 py-4 text-left">
-                            <button wire:click="viewPatientFile({{ $patient->id }})" class="text-blue-500 hover:text-blue-700 font-bold text-sm">عرض الملف</button>
+                            @if(auth()->user()->role === 'doctor')
+                                <button wire:click="viewPatientFile({{ $patient->id }})" class="text-blue-500 hover:text-blue-700 font-bold text-sm">عرض الملف</button>
+                            @else
+                                <span class="text-gray-300 text-xs italic">عرض للقراءة فقط</span>
+                            @endif
                         </td>
                     </tr>
                 @empty

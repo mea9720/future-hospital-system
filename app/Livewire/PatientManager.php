@@ -25,8 +25,22 @@ class PatientManager extends Component
 
     public function viewPatientFile($id)
     {
-        $this->selectedPatient = Patient::with(['appointments' => function($query) {
-            $query->where('status', 'completed')->latest('appointment_time');
+        if (auth()->user()->role !== 'doctor') {
+            abort(403, 'غير مصرح لك بالوصول لهذه البيانات');
+        }
+
+        // تحديد هوية الطبيب (سواء كان المستخدم هو الطبيب نفسه أو ممرضة تتبع له)
+        $doctorId = auth()->id();
+
+        $this->selectedPatient = Patient::with(['appointments' => function($query) use ($doctorId) {
+            $query->where('status', 'completed');
+            
+            // إذا كان هناك طبيب محدد (طبيب أو ممرضة)، نظهر فقط زياراته
+            if ($doctorId) {
+                $query->where('doctor_id', $doctorId);
+            }
+            
+            $query->latest('appointment_time');
         }, 'appointments.doctor'])->findOrFail($id);
         
         $this->showPatientModal = true;

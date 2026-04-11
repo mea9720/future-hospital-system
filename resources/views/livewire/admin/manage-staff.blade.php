@@ -39,6 +39,12 @@
                         </select>
                         @error('specialization') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                     </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">سنوات الخبرة</label>
+                        <input type="number" wire:model="experience_years" class="w-full rounded-xl border-slate-200" placeholder="مثال: 10" min="0">
+                        @error('experience_years') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                    </div>
                     @endif
 
                     @if($role === 'nurse')
@@ -91,8 +97,13 @@
                                 <div>
                                     <div class="font-bold text-slate-800">{{ $doc->name }}</div>
                                     <div class="text-sm text-slate-500">{{ $doc->email }}</div>
-                                    <div class="text-xs mt-1 bg-green-100 text-green-700 w-fit px-2 py-1 rounded">
-                                        تخصص: {{ $doc->specialization ?? 'عام' }}
+                                    <div class="flex gap-2 mt-1">
+                                        <div class="text-xs bg-green-100 text-green-700 w-fit px-2 py-1 rounded">
+                                            تخصص: {{ $doc->specialization ?? 'عام' }}
+                                        </div>
+                                        <div class="text-xs bg-blue-100 text-blue-700 w-fit px-2 py-1 rounded">
+                                            الخبرة: {{ $doc->experience_years }} سنة
+                                        </div>
                                     </div>
                                 </div>
                                 <button wire:click="deleteStaff({{ $doc->id }})" wire:confirm="هل أنت متأكد من حذف هذا الحساب؟" class="text-red-500 hover:text-red-700 bg-red-50 p-2 rounded-lg">

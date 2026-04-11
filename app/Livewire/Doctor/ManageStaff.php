@@ -47,6 +47,7 @@ class ManageStaff extends Component
             'password' => Hash::make($this->password),
             'role' => 'nurse',
             'doctor_id' => auth()->id(), // ربط الممرضة بهذا الدكتور
+            'hospital_id' => auth()->user()->hospital_id,
         ]);
 
         // 3. تصفير الحقول وإرسال رسالة نجاح
