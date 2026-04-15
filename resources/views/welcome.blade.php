@@ -14,7 +14,24 @@
     <style>
         [x-cloak] { display: none !important; }
         .glass-card { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.3); }
-        .gradient-text { background: linear-gradient(135deg, #2563eb 0%, #4338ca 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        @php
+            $primaryColor = isset($currentHospital) ? ($currentHospital->primary_color ?? '#2563eb') : '#2563eb';
+            $fontFamily = isset($currentHospital) ? ($currentHospital->font_family ?? 'Cairo') : 'Cairo';
+            $siteName = isset($currentHospital) ? $currentHospital->name : 'منصة الشفاء';
+            $siteSubtitle = isset($currentHospital) ? 'عيادة متخصصة' : 'الرعاية الموحدة';
+        @endphp
+
+        :root {
+            --primary-color: {{ $primaryColor }};
+            --font-family: '{{ $fontFamily }}', sans-serif;
+        }
+        
+        body { font-family: var(--font-family) !important; }
+        .bg-blue-600 { background-color: var(--primary-color) !important; }
+        .text-blue-600 { color: var(--primary-color) !important; }
+        .border-blue-600 { border-color: var(--primary-color) !important; }
+        .gradient-text { background: linear-gradient(135deg, var(--primary-color) 0%, #4338ca 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     </style>
 </head>
 <body class="font-sans antialiased text-right bg-slate-50 selection:bg-blue-100 overflow-x-hidden" x-data="{ open: false }">
@@ -24,16 +41,24 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-20 md:h-28">
                 <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-blue-200 italic font-black text-xl">H</div>
+                    @if(isset($currentHospital) && $currentHospital->logo)
+                        <img src="{{ asset('storage/' . $currentHospital->logo) }}" alt="{{ $siteName }}" class="w-12 h-12 rounded-2xl object-contain drop-shadow-sm bg-white p-1 shrink-0">
+                    @else
+                        <div class="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-blue-200 italic font-black text-xl shrink-0">
+                            {{ mb_substr($siteName, 0, 1, 'UTF-8') }}
+                        </div>
+                    @endif
                     <div class="flex flex-col">
-                        <span class="text-xl md:text-2xl font-black text-slate-900 tracking-tighter leading-none">منصة الشفاء</span>
-                        <span class="text-[10px] font-black text-blue-600 uppercase tracking-widest mt-1">الرعاية الموحدة</span>
+                        <span class="text-xl md:text-2xl font-black text-slate-900 tracking-tighter leading-none">{{ $siteName }}</span>
+                        <span class="text-[10px] font-black text-blue-600 uppercase tracking-widest mt-1">{{ $siteSubtitle }}</span>
                     </div>
                 </div>
                 
                 {{-- Desktop Links --}}
                 <div class="hidden md:flex items-center gap-10 text-slate-600 font-black text-sm uppercase tracking-wide">
-                    <a href="#hospitals" class="hover:text-blue-600 transition-colors">المشافي</a>
+                    @if(!isset($currentHospital))
+                        <a href="#hospitals" class="hover:text-blue-600 transition-colors">المشافي</a>
+                    @endif
                     <a href="#doctors" class="hover:text-blue-600 transition-colors">نخبة الأطباء</a>
                     <a href="#how-it-works" class="hover:text-blue-600 transition-colors">كيف يعمل؟</a>
                     <a href="{{ route('login') }}" class="bg-slate-900 text-white px-10 py-4 rounded-2xl hover:bg-blue-600 shadow-2xl shadow-slate-200 transition-all hover:-translate-y-1">دخول النظام</a>
@@ -50,7 +75,9 @@
         </div>
         
         <div x-show="open" x-cloak @click.away="open = false" class="md:hidden bg-white border-t border-slate-50 p-6 space-y-4">
-            <a href="#hospitals" @click="open = false" class="block p-4 bg-slate-50 rounded-2xl font-black text-slate-800">تصفح المشافي 🏥</a>
+            @if(!isset($currentHospital))
+                <a href="#hospitals" @click="open = false" class="block p-4 bg-slate-50 rounded-2xl font-black text-slate-800">تصفح المشافي 🏥</a>
+            @endif
             <a href="#doctors" @click="open = false" class="block p-4 bg-slate-50 rounded-2xl font-black text-slate-800">البحث عن طبيب 👨‍⚕️</a>
             <a href="{{ route('login') }}" class="block p-5 bg-blue-600 text-white rounded-2xl text-center font-black">تسجيل الدخول</a>
         </div>
@@ -70,17 +97,29 @@
                             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                             <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                         </span>
-                        <span class="text-[10px] font-black text-slate-600 uppercase tracking-widest leading-none">أحدث شبكة طبية موحدة في المنطقة</span>
+                        <span class="text-[10px] font-black text-slate-600 uppercase tracking-widest leading-none">
+                            @if(isset($currentHospital))
+                                عيادة طبية معتمدة عبر النظام الذكي
+                            @else
+                                أحدث شبكة طبية موحدة في المنطقة
+                            @endif
+                        </span>
                     </div>
 
                     <h1 class="text-3xl md:text-4xl lg:text-5xl font-extrabold text-slate-800 leading-[1.6] mb-10">
                         صحتك في <br> 
-                        <span class="gradient-text italic underline decoration-blue-100 underline-offset-[15px]">جميع المشافي</span> <br> 
+                        <span class="gradient-text italic underline decoration-blue-100 underline-offset-[15px]">
+                            @if(isset($currentHospital)) {{ $siteName }} @else جميع المشافي @endif
+                        </span> <br> 
                         بضغطة زر واحدة
                     </h1>
                     
                     <p class="text-lg md:text-xl text-slate-500 font-medium leading-relaxed max-w-xl mx-auto lg:mx-0 mb-12 opacity-90">
-                        نظام حجز المواعد الطبي الأول الذي يجمع نخبة المؤسسات الطبية في منصة واحدة. تصفح، اختر الطبيب، واهتم بصحتك بكل بساطة واحترافية.
+                        @if(isset($currentHospital))
+                            نظام حجز المواعد الطبي الذكي الخاص بنا. اختر الطبيب، واهتم بصحتك بكل بساطة بموثوقية عالية.
+                        @else
+                            نظام حجز المواعد الطبي الأول الذي يجمع نخبة المؤسسات الطبية في منصة واحدة. تصفح، اختر الطبيب، واهتم بصحتك بكل بساطة واحترافية.
+                        @endif
                     </p>
 
                     <div class="flex flex-col sm:flex-row items-center gap-5 justify-center lg:justify-start">
@@ -88,10 +127,12 @@
                             <span>ابدأ الحجز الآن</span>
                             <svg class="w-5 h-5 group-hover/btn:translate-x-[-4px] transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                         </a>
-                        <button onclick="document.getElementById('hospitals').scrollIntoView({behavior: 'smooth'})" class="w-full sm:w-auto px-8 py-5 bg-white text-slate-800 rounded-2xl text-lg font-black border border-slate-100 shadow-sm hover:bg-slate-50 transition-all flex items-center justify-center gap-2">
-                            <span>استكشف المشافي</span>
-                            <span class="text-xl">🏥</span>
-                        </button>
+                        @if(!isset($currentHospital))
+                            <button onclick="document.getElementById('hospitals').scrollIntoView({behavior: 'smooth'})" class="w-full sm:w-auto px-8 py-5 bg-white text-slate-800 rounded-2xl text-lg font-black border border-slate-100 shadow-sm hover:bg-slate-50 transition-all flex items-center justify-center gap-2">
+                                <span>استكشف المشافي</span>
+                                <span class="text-xl">🏥</span>
+                            </button>
+                        @endif
                     </div>
 
                     <div class="mt-20 grid grid-cols-3 gap-6 pt-10 border-t border-slate-200/50 max-w-lg mx-auto lg:mx-0">
@@ -126,39 +167,49 @@
         </div>
     </main>
 
-    {{-- Hospitals Grid --}}
-    <section id="hospitals" class="py-32 bg-white">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-24">
-                <span class="text-[10px] font-black tracking-[0.3em] uppercase text-blue-600 mb-6 block leading-none">The Network</span>
-                <h2 class="text-3xl md:text-5xl font-black text-slate-900 mb-6">شبكة المنشآت الطبية المعتمدة</h2>
-                <p class="text-lg text-slate-400 font-medium max-w-2xl mx-auto italic leading-relaxed">نخبة المشافي والمصحات المتصلة بنظامنا لضمان سهولة الوصول إليكم في كل مكان</p>
-            </div>
+    {{-- Hospitals Grid (Only show if not on a specific hospital domain) --}}
+    @if(!isset($currentHospital))
+        <section id="hospitals" class="py-32 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-24">
+                    <span class="text-[10px] font-black tracking-[0.3em] uppercase text-blue-600 mb-6 block leading-none">The Network</span>
+                    <h2 class="text-3xl md:text-5xl font-black text-slate-900 mb-6">شبكة المنشآت الطبية المعتمدة</h2>
+                    <p class="text-lg text-slate-400 font-medium max-w-2xl mx-auto italic leading-relaxed">نخبة المشافي والمصحات المتصلة بنظامنا لضمان سهولة الوصول إليكم في كل مكان</p>
+                </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
-                @foreach($hospitals as $hospital)
-                    <div class="group relative bg-slate-50/50 rounded-[4rem] p-10 border border-transparent hover:bg-white hover:border-blue-100 hover:shadow-2xl hover:shadow-blue-50 transition-all duration-700 overflow-hidden flex flex-col">
-                        <div class="absolute -right-20 -top-20 w-48 h-48 bg-blue-50 rounded-full group-hover:scale-150 transition-transform duration-1000"></div>
-                        
-                        <div class="relative z-10 flex flex-col h-full">
-                            <div class="w-20 h-20 bg-white rounded-[2.5rem] flex items-center justify-center text-3xl shadow-xl shadow-slate-100 border-2 border-slate-50 mb-10 group-hover:rotate-6 transition-transform">
-                                🏥
-                            </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
+                    @foreach($hospitals as $hospital)
+                        <div class="group relative bg-slate-50/50 rounded-[4rem] p-10 border border-transparent hover:bg-white hover:border-blue-100 hover:shadow-2xl hover:shadow-blue-50 transition-all duration-700 overflow-hidden flex flex-col">
+                            <div class="absolute -right-20 -top-20 w-48 h-48 bg-blue-50 rounded-full group-hover:scale-150 transition-transform duration-1000"></div>
                             
-                            <h4 class="text-2xl font-black text-slate-900 mb-3 leading-tight">{{ $hospital->name }}</h4>
-                            <p class="text-slate-500 text-sm font-medium mb-10 leading-relaxed">{{ $hospital->address ?? 'تغطية واسعة في كافة المحافظات والمدن الرئيسية لضمان أسرع خدمة' }}</p>
-                            
-                            <div class="mt-auto">
-                                <a href="{{ route('book', $hospital->id) }}" class="w-full py-4 bg-slate-900 text-white rounded-[2rem] font-black text-xs text-center block transition-all hover:bg-blue-600">
-                                    تصفح عيادات المشفى
-                                </a>
+                            <div class="relative z-10 flex flex-col h-full">
+                                <div class="w-20 h-20 bg-white rounded-[2.5rem] flex items-center justify-center text-3xl shadow-xl shadow-slate-100 border-2 border-slate-50 mb-10 group-hover:rotate-6 transition-transform">
+                                    🏥
+                                </div>
+                                
+                                <h4 class="text-2xl font-black text-slate-900 mb-3 leading-tight">{{ $hospital->name }}</h4>
+                                <p class="text-slate-500 text-sm font-medium mb-10 leading-relaxed">{{ $hospital->address ?? 'تغطية واسعة في كافة المحافظات والمدن الرئيسية لضمان أسرع خدمة' }}</p>
+                                
+                                <div class="mt-auto">
+                                    @php
+                                        $hospitalLink = route('book', $hospital->id);
+                                        if ($hospital->domain) {
+                                            $port = request()->getPort();
+                                            $portStr = ($port == 80 || $port == 443) ? '' : ':' . $port;
+                                            $hospitalLink = request()->getScheme() . '://' . $hospital->domain . $portStr;
+                                        }
+                                    @endphp
+                                    <a href="{{ $hospitalLink }}" class="w-full py-4 bg-slate-900 text-white rounded-[2rem] font-black text-xs text-center block transition-all hover:bg-blue-600">
+                                        تصفح عيادات المشفى
+                                    </a>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                @endforeach
+                    @endforeach
+                </div>
             </div>
-        </div>
-    </section>
+        </section>
+    @endif
 
     {{-- Top Doctors --}}
     <section id="doctors" class="py-32 bg-slate-50 relative overflow-hidden">
@@ -271,15 +322,25 @@
     <footer class="py-20 bg-slate-950 text-white text-center">
         <div class="max-w-7xl mx-auto px-4">
             <div class="flex items-center justify-center gap-3 mb-10 opacity-100">
-                <div class="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-blue-900/50 italic font-black text-2xl">H</div>
+                @if(isset($currentHospital) && $currentHospital->logo)
+                    <img src="{{ asset('storage/' . $currentHospital->logo) }}" alt="{{ $siteName }}" class="w-14 h-14 rounded-2xl object-contain drop-shadow-sm bg-white p-1 shrink-0">
+                @else
+                    <div class="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-blue-900/50 italic font-black text-2xl shrink-0">
+                        {{ mb_substr($siteName, 0, 1, 'UTF-8') }}
+                    </div>
+                @endif
                 <div class="text-right">
-                    <span class="text-2xl font-black text-white tracking-tighter leading-none block">منصة الشفاء</span>
-                    <span class="text-[10px] font-black text-blue-400 uppercase tracking-[0.3em] mt-2 block">The Medical Network</span>
+                    <span class="text-2xl font-black text-white tracking-tighter leading-none block">{{ $siteName }}</span>
+                    <span class="text-[10px] font-black text-blue-400 uppercase tracking-[0.3em] mt-2 block">{{ isset($currentHospital) ? 'Digital Clinic' : 'The Medical Network' }}</span>
                 </div>
             </div>
             
             <p class="text-slate-500 font-bold max-w-xl mx-auto leading-relaxed text-sm mb-12">
-                نحن هنا لنغير مفهوم الرعاية الطبية التقليدي، عبر تقديم حلول تقنية ذكية تربط المريض بأفضل المنشآت الطبية في أسرع وقت ممكن.
+                @if(isset($currentHospital))
+                    {{ $currentHospital->custom_footer ?? 'مركز طبي متكامل لتقديم أفضل سبل الرعاية بلمسة احترافية' }}
+                @else
+                    نحن هنا لنغير مفهوم الرعاية الطبية التقليدي، عبر تقديم حلول تقنية ذكية تربط المريض بأفضل المنشآت الطبية في أسرع وقت ممكن.
+                @endif
             </p>
 
             <div class="flex justify-center gap-10 mb-16 text-slate-500 font-black text-[10px] uppercase tracking-widest">

@@ -18,6 +18,32 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         
+        @php
+            // الأولوية 1: المشفى المرتبط بالدومين (عن طريق Middleware)
+            // الأولوية 2: المشفى المرتبط بالمستخدم المسجل
+            $hospital = config('app.current_hospital') ?? (auth()->check() ? auth()->user()->hospital : null);
+            
+            $primaryColor = $hospital->primary_color ?? '#2563eb';
+            $secondaryColor = $hospital->secondary_color ?? '#64748b';
+            $fontFamily = $hospital->font_family ?? 'Cairo';
+        @endphp
+
+        <style>
+            :root {
+                --primary-color: {{ $primaryColor }};
+                --secondary-color: {{ $secondaryColor }};
+                --font-family: '{{ $fontFamily }}', sans-serif;
+            }
+            body { 
+                font-family: var(--font-family) !important; 
+            }
+            /* Override some common blue classes to use the custom primary color */
+            .text-blue-600 { color: var(--primary-color) !important; }
+            .bg-blue-600 { background-color: var(--primary-color) !important; }
+            .border-blue-600 { border-color: var(--primary-color) !important; }
+            .focus\:ring-blue-100:focus { --tw-ring-color: {{ $primaryColor }}20 !important; }
+        </style>
+
         {{-- PWA Meta Tags --}}
         <meta name="theme-color" content="#2563eb">
         <link rel="apple-touch-icon" href="/icons/icon-192x192.png">

@@ -12,6 +12,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         
+        $middleware->web(append: [
+            \App\Http\Middleware\TenantResolver::class,
+        ]);
+
         // تسجيل الـ Middleware ليعرفه النظام باسم 'role'
         $middleware->alias([
             'role' => \App\Http\Middleware\CheckRole::class,

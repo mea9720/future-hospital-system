@@ -10,11 +10,25 @@
         <div class="mb-20">
             <div class="flex flex-col mb-10">
                 <div class="flex items-center gap-3 mb-2">
-                    <span class="px-3 py-1 bg-blue-100 text-blue-600 rounded-full text-[10px] font-black uppercase tracking-widest">Network</span>
+                    <span class="px-3 py-1 bg-blue-100 text-blue-600 rounded-full text-[10px] font-black uppercase tracking-widest">
+                        {{ isset($currentHospital) ? 'Clinic' : 'Network' }}
+                    </span>
                     <div class="h-px flex-1 bg-slate-100 italic"></div>
                 </div>
-                <h3 class="text-4xl font-black text-slate-900">المشافي المتوفرة</h3>
-                <p class="text-slate-400 font-medium mt-2">اختر المشفى الأقرب إليك لبدء حجز موعدك الطبي</p>
+                <h3 class="text-4xl font-black text-slate-900">
+                    @if(isset($currentHospital))
+                        احجز موعدك الآن
+                    @else
+                        المشافي المتوفرة
+                    @endif
+                </h3>
+                <p class="text-slate-400 font-medium mt-2">
+                    @if(isset($currentHospital))
+                        اختر القسم والطبيب المناسب لك للبدء بحجز موعد داخل العيادة.
+                    @else
+                        اختر المشفى الأقرب إليك لبدء حجز موعدك الطبي
+                    @endif
+                </p>
             </div>
             
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">

@@ -20,6 +20,23 @@
         <link rel="manifest" href="/manifest.json">
         <meta name="theme-color" content="#2563eb">
 
+        @php
+            // الأولوية للمشفى المرتبط بالدومين للسماح بالـ Branding قبل تسجيل الدخول
+            $hospital = config('app.current_hospital') ?? (auth()->check() ? auth()->user()->hospital : null);
+            $primaryColor = $hospital->primary_color ?? '#2563eb';
+            $fontFamily = $hospital->font_family ?? 'Cairo';
+        @endphp
+
+        <style>
+            :root {
+                --primary-color: {{ $primaryColor }};
+                --font-family: '{{ $fontFamily }}', sans-serif;
+            }
+            body { font-family: var(--font-family) !important; }
+            .bg-blue-600 { background-color: var(--primary-color) !important; }
+            .text-blue-600 { color: var(--primary-color) !important; }
+        </style>
+
         {{-- 1. إضافة الأنماط الخاصة بـ Livewire --}}
         @livewireStyles
 

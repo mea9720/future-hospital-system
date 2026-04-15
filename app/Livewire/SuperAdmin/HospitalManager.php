@@ -18,18 +18,23 @@ class HospitalManager extends Component
     
     // Hospital Data
     public $hospitalId = null;
-    public $name, $address, $phone, $logo;
+    public $name, $address, $phone, $logo, $domain;
     
     // Admin User Data (for new hospital)
     public $adminName, $adminEmail, $adminPhone, $adminPassword;
 
-    protected $rules = [
-        'name' => 'required|min:3',
-        'adminName' => 'required_without:hospitalId',
-        'adminEmail' => 'required_without:hospitalId|email|unique:users,email',
-        'adminPhone' => 'required_without:hospitalId|unique:users,phone',
-        'adminPassword' => 'required_without:hospitalId|min:6',
-    ];
+    protected function rules()
+    {
+        return [
+            'name' => 'required|min:3',
+            'domain' => 'nullable|string|max:255|unique:hospitals,domain,' . $this->hospitalId,
+            'logo' => 'nullable|image|max:1024',
+            'adminName' => 'required_without:hospitalId',
+            'adminEmail' => 'required_without:hospitalId|email|unique:users,email',
+            'adminPhone' => 'required_without:hospitalId|unique:users,phone',
+            'adminPassword' => 'required_without:hospitalId|min:6',
+        ];
+    }
 
     #[Layout('layouts.app')]
     public function render()
@@ -43,7 +48,19 @@ class HospitalManager extends Component
 
     public function openModal()
     {
-        $this->reset(['hospitalId', 'name', 'address', 'phone', 'logo', 'adminName', 'adminEmail', 'adminPhone', 'adminPassword']);
+        $this->reset(['hospitalId', 'name', 'address', 'phone', 'logo', 'domain', 'adminName', 'adminEmail', 'adminPhone', 'adminPassword']);
+        $this->showModal = true;
+    }
+
+    public function editHospital($id)
+    {
+        $hospital = Hospital::findOrFail($id);
+        $this->hospitalId = $hospital->id;
+        $this->name = $hospital->name;
+        $this->address = $hospital->address;
+        $this->phone = $hospital->phone;
+        $this->domain = $hospital->domain;
+        // Don't fetch admin details unless we plan to edit them too. Here we only edit hospital facts.
         $this->showModal = true;
     }
 
@@ -51,24 +68,38 @@ class HospitalManager extends Component
     {
         $this->validate();
 
-        $hospital = Hospital::create([
+        $data = [
             'name' => $this->name,
             'address' => $this->address,
             'phone' => $this->phone,
-        ]);
+            'domain' => $this->domain,
+        ];
 
-        // Create the Hospital Manager
-        User::create([
-            'name' => $this->adminName,
-            'email' => $this->adminEmail,
-            'phone' => $this->adminPhone,
-            'password' => Hash::make($this->adminPassword),
-            'role' => 'admin',
-            'hospital_id' => $hospital->id,
-        ]);
+        if ($this->logo) {
+            $data['logo'] = $this->logo->store('hospitals', 'public');
+        }
+
+        if ($this->hospitalId) {
+            $hospital = Hospital::findOrFail($this->hospitalId);
+            $hospital->update($data);
+            $message = 'تم تعديل المشفى بنجاح.';
+        } else {
+            $hospital = Hospital::create($data);
+
+            // Create the Hospital Manager
+            User::create([
+                'name' => $this->adminName,
+                'email' => $this->adminEmail,
+                'phone' => $this->adminPhone,
+                'password' => Hash::make($this->adminPassword),
+                'role' => 'admin',
+                'hospital_id' => $hospital->id,
+            ]);
+            $message = 'تم إضافة المشفى ومدير النظام بنجاح.';
+        }
 
         $this->showModal = false;
-        session()->flash('success', 'تم إضافة المشفى ومدير النظام بنجاح.');
+        session()->flash('success', $message);
     }
 
     public $showStatsModal = false;

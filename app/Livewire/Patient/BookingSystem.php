@@ -15,7 +15,7 @@ class BookingSystem extends Component
 
     public function mount($hospitalId = null)
     {
-        $this->hospitalId = $hospitalId;
+        $this->hospitalId = $hospitalId ?? config('app.current_hospital_id');
         
         if (Auth::check() && Auth::user()->role === 'patient') {
             $user = Auth::user();

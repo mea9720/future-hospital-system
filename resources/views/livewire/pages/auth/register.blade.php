@@ -84,7 +84,7 @@ new #[Layout('layouts.guest')] class extends Component
         <div class="relative z-10 w-full max-w-sm">
             <div class="inline-flex items-center gap-2 px-4 py-2 bg-white/5 backdrop-blur-xl rounded-xl border border-white/10 mb-10">
                 <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-black italic text-xs">H</div>
-                <span class="text-white font-bold tracking-widest uppercase text-[9px]">Healing Platform</span>
+                <span class="text-white font-bold tracking-widest uppercase text-[9px]">{{ config('app.current_hospital') ? 'Digital Clinic' : 'Healing Platform' }}</span>
             </div>
 
             <h1 class="text-3xl md:text-4xl font-black text-white mb-6 leading-tight text-right">
@@ -122,7 +122,7 @@ new #[Layout('layouts.guest')] class extends Component
             {{-- Mobile Logo --}}
             <div class="lg:hidden flex items-center justify-center gap-2 mb-10">
                 <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white font-black italic">H</div>
-                <span class="text-xl font-black text-slate-800">منصة الشفاء</span>
+                <span class="text-xl font-black text-slate-800">{{ config('app.current_hospital') ? config('app.current_hospital')->name : 'منصة الشفاء' }}</span>
             </div>
 
             <div class="mb-10 text-center lg:text-right">
@@ -201,7 +201,7 @@ new #[Layout('layouts.guest')] class extends Component
             </form>
 
             <div class="mt-16 text-center opacity-30">
-                <p class="text-[9px] font-black text-slate-400 uppercase tracking-[0.3em]">&copy; {{ date('Y') }} Unified Healing Portal</p>
+                <p class="text-[9px] font-black text-slate-400 uppercase tracking-[0.3em]">&copy; {{ date('Y') }} {{ config('app.current_hospital') ? config('app.current_hospital')->name : 'Unified Healing Portal' }}</p>
             </div>
         </div>
     </div>

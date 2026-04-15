@@ -51,13 +51,18 @@
                     <div class="absolute -right-10 -top-10 w-40 h-40 bg-slate-50 rounded-full group-hover:scale-150 transition-transform duration-700"></div>
                     
                     <div class="relative z-10">
-                        <div class="flex justify-between items-start mb-8">
-                            <div class="w-20 h-20 bg-gradient-to-br from-slate-100 to-slate-50 rounded-3xl flex items-center justify-center text-4xl shadow-sm border border-white">
+                        <div class="flex justify-between items-start mb-8 gap-4">
+                            <div class="w-20 h-20 bg-gradient-to-br from-slate-100 to-slate-50 rounded-3xl flex items-center justify-center text-4xl shadow-sm border border-white shrink-0">
                                 🏥
                             </div>
-                            <button wire:click="toggleStatus({{ $hospital->id }})" class="px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest border {{ $hospital->is_active ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-red-50 text-red-600 border-red-100' }}">
-                                {{ $hospital->is_active ? 'نشط' : 'متوقف' }}
-                            </button>
+                            <div class="flex items-center gap-2 flex-wrap justify-end">
+                                <button wire:click="editHospital({{ $hospital->id }})" class="p-2 transition-all hover:bg-blue-50 text-slate-400 hover:text-blue-600 rounded-xl" title="تعديل بيانات المشفى">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                </button>
+                                <button wire:click="toggleStatus({{ $hospital->id }})" class="px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border {{ $hospital->is_active ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-red-50 text-red-600 border-red-100' }}">
+                                    {{ $hospital->is_active ? 'نشط' : 'متوقف' }}
+                                </button>
+                            </div>
                         </div>
 
                         <h3 class="text-2xl font-black text-slate-900 mb-2">{{ $hospital->name }}</h3>
@@ -214,8 +219,8 @@
                 <div class="bg-white rounded-[3rem] p-8 md:p-12 w-full max-w-4xl relative z-10 shadow-2xl animate-in zoom-in-95 duration-300 border border-white">
                     <div class="flex justify-between items-center mb-10">
                         <div>
-                            <h2 class="text-3xl font-black text-slate-900">إضافة منشأة طبية جديدة</h2>
-                            <p class="text-slate-500 font-medium mt-1">يرجى تعبئة بيانات المشفى وبيانات مدير النظام</p>
+                            <h2 class="text-3xl font-black text-slate-900">{{ $hospitalId ? 'تعديل بيانات المنشأة الطبية' : 'إضافة منشأة طبية جديدة' }}</h2>
+                            <p class="text-slate-500 font-medium mt-1">{{ $hospitalId ? 'يرجى تحديث بيانات المشفى بدقة' : 'يرجى تعبئة بيانات المشفى وبيانات مدير النظام' }}</p>
                         </div>
                         <button wire:click="$set('showModal', false)" class="p-4 bg-slate-50 rounded-full text-slate-400 hover:text-red-500 transition-colors">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -237,6 +242,11 @@
                                     @error('name') <span class="text-red-500 text-[10px] font-bold mt-1 block">{{ $message }}</span> @enderror
                                 </div>
                                 <div>
+                                    <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">الدومين / النطاق الخاص بالمشفى (اختياري)</label>
+                                    <input type="text" wire:model="domain" class="w-full bg-slate-50 border-0 rounded-2xl py-4 px-6 font-bold text-slate-800 focus:ring-4 focus:ring-blue-100 transition-all outline-none" placeholder="example.com">
+                                    @error('domain') <span class="text-red-500 text-[10px] font-bold mt-1 block">{{ $message }}</span> @enderror
+                                </div>
+                                <div>
                                     <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">العنوان</label>
                                     <input type="text" wire:model="address" class="w-full bg-slate-50 border-0 rounded-2xl py-4 px-6 font-bold text-slate-800 focus:ring-4 focus:ring-blue-100 transition-all outline-none" placeholder="المدينة، الشارع">
                                 </div>
@@ -244,10 +254,30 @@
                                     <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">رقم التواصل</label>
                                     <input type="text" wire:model="phone" class="w-full bg-slate-50 border-0 rounded-2xl py-4 px-6 font-bold text-slate-800 focus:ring-4 focus:ring-blue-100 transition-all outline-none" placeholder="00963XXXXXXXX">
                                 </div>
+                                <div>
+                                    <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">شعار المنشأة (اختياري)</label>
+                                    <div class="flex items-center gap-4">
+                                        @if ($logo)
+                                            <div class="w-16 h-16 rounded-2xl overflow-hidden bg-slate-50 border border-slate-100 shrink-0">
+                                                <img src="{{ $logo->temporaryUrl() }}" class="w-full h-full object-cover">
+                                            </div>
+                                        @endif
+                                        <div class="flex-1 w-full relative group">
+                                            <input type="file" wire:model="logo" id="logoUpload" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer text-sm" accept="image/*">
+                                            <div class="w-full bg-white border-2 border-dashed border-slate-200 rounded-2xl py-4 px-6 font-bold text-slate-500 group-hover:border-blue-300 group-hover:bg-blue-50/30 transition-all flex items-center justify-center gap-2">
+                                                <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                                <span>انقر لرفع الشعار الخاص بالعيادة</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @error('logo') <span class="text-red-500 text-[10px] font-bold mt-1 block">{{ $message }}</span> @enderror
+                                    <div wire:loading wire:target="logo" class="text-blue-500 text-[10px] font-bold mt-2">جاري الرفع...</div>
+                                </div>
                             </div>
                         </div>
 
                         {{-- Admin Info --}}
+                        @if(!$hospitalId)
                         <div class="space-y-6">
                             <div class="pb-4 border-b border-slate-100">
                                 <h3 class="text-lg font-black text-emerald-600 mb-1">بيانات مدير النظام</h3>
@@ -277,11 +307,12 @@
                                 </div>
                             </div>
                         </div>
+                        @endif
                     </div>
 
                     <div class="flex justify-end gap-4 mt-12 pt-8 border-t border-slate-100">
                         <button wire:click="$set('showModal', false)" class="px-10 py-5 bg-slate-50 text-slate-500 rounded-2xl font-black hover:bg-slate-100 transition-all">إلغاء</button>
-                        <button wire:click="saveHospital" class="px-16 py-5 bg-blue-600 text-white rounded-2xl font-black shadow-2xl shadow-blue-100 hover:bg-blue-700 transition-all active:scale-95">حفظ وتفعيل المشفى ✨</button>
+                        <button wire:click="saveHospital" class="px-16 py-5 bg-blue-600 text-white rounded-2xl font-black shadow-2xl shadow-blue-100 hover:bg-blue-700 transition-all active:scale-95">{{ $hospitalId ? 'حفظ التعديلات' : 'حفظ وتفعيل المشفى ✨' }}</button>
                     </div>
                 </div>
             </div>

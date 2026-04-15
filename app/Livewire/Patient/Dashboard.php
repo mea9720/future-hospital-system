@@ -23,17 +23,28 @@ class Dashboard extends Component
             $patient = Patient::where('phone', Auth::user()->phone)->first();
             if ($patient) {
                 // سحب المواعيد مع التحقق من وجود تقييم مسبق
-                $appointments = $patient->appointments()
+                $query = $patient->appointments()
                     ->with(['doctor', 'review'])
-                    ->latest('appointment_time')
-                    ->get();
+                    ->latest('appointment_time');
+
+                if (config('app.current_hospital_id')) {
+                    $query->where('hospital_id', config('app.current_hospital_id'));
+                }
+
+                $appointments = $query->get();
             }
+        }
+
+        $hospitalsQuery = \App\Models\Hospital::where('is_active', true);
+        if (config('app.current_hospital_id')) {
+            $hospitalsQuery->where('id', config('app.current_hospital_id'));
         }
 
         return view('livewire.patient.dashboard', [
             'patient' => $patient,
             'appointments' => $appointments,
-            'hospitals' => \App\Models\Hospital::where('is_active', true)->get()
+            'hospitals' => $hospitalsQuery->get(),
+            'currentHospital' => config('app.current_hospital')
         ]);
     }
 

@@ -92,6 +92,9 @@ new class extends Component
                             <x-nav-link :href="route('admin.staff')" :active="request()->routeIs('admin.staff')" wire:navigate>
                                 {{ __('إدارة الموظفين') }}
                             </x-nav-link>
+                            <x-nav-link :href="route('admin.settings')" :active="request()->routeIs('admin.settings')" wire:navigate>
+                                {{ __('إعدادات الهوية') }}
+                            </x-nav-link>
                         @endif
 
                         {{-- روابط الممرض فقط --}}

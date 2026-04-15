@@ -19,11 +19,23 @@ use App\Livewire\Admin\ManageStaff as AdminStaff;
 |--------------------------------------------------------------------------
 */
 Route::get('/', function () {
-    $doctors = \App\Models\User::where('role', 'doctor')
-        ->orderBy('rating', 'desc')
-        ->get();
-    $hospitals = \App\Models\Hospital::where('is_active', true)->get();
-    return view('welcome', compact('doctors', 'hospitals'));
+    $currentHospital = config('app.current_hospital');
+
+    if ($currentHospital) {
+        $doctors = \App\Models\User::where('role', 'doctor')
+            ->where('hospital_id', $currentHospital->id)
+            ->orderBy('rating', 'desc')
+            ->get();
+        // Since it's a specific hospital, we don't need to show all hospitals
+        $hospitals = collect([$currentHospital]);
+    } else {
+        $doctors = \App\Models\User::where('role', 'doctor')
+            ->orderBy('rating', 'desc')
+            ->get();
+        $hospitals = \App\Models\Hospital::where('is_active', true)->get();
+    }
+    
+    return view('welcome', compact('doctors', 'hospitals', 'currentHospital'));
 });
 
 Route::get('/screen/{doctorId}', PublicScreen::class)->name('public.screen');
@@ -80,6 +92,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware(['role:admin'])->group(function () {
         Route::get('/admin/dashboard', AdminDashboard::class)->name('admin.dashboard');
         Route::get('/admin/manage-staff', AdminStaff::class)->name('admin.staff');
+        Route::get('/admin/settings', \App\Livewire\Admin\HospitalSettings::class)->name('admin.settings');
     });
 
     /*
