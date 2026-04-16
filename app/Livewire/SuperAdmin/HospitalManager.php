@@ -23,6 +23,11 @@ class HospitalManager extends Component
     // Admin User Data (for new hospital)
     public $adminName, $adminEmail, $adminPhone, $adminPassword;
 
+    // Domain Confirmation
+    public $originalDomain;
+    public $confirmPassword;
+    public $showDomainConfirmModal = false;
+
     protected function rules()
     {
         $rules = [
@@ -53,7 +58,7 @@ class HospitalManager extends Component
 
     public function openModal()
     {
-        $this->reset(['hospitalId', 'name', 'address', 'phone', 'logo', 'domain', 'adminName', 'adminEmail', 'adminPhone', 'adminPassword']);
+        $this->reset(['hospitalId', 'name', 'address', 'phone', 'logo', 'domain', 'adminName', 'adminEmail', 'adminPhone', 'adminPassword', 'originalDomain', 'confirmPassword', 'showDomainConfirmModal']);
         $this->showModal = true;
     }
 
@@ -65,6 +70,7 @@ class HospitalManager extends Component
         $this->address = $hospital->address;
         $this->phone = $hospital->phone;
         $this->domain = $hospital->domain;
+        $this->originalDomain = $hospital->domain;
         // Don't fetch admin details unless we plan to edit them too. Here we only edit hospital facts.
         $this->showModal = true;
     }
@@ -73,6 +79,31 @@ class HospitalManager extends Component
     {
         $this->validate();
 
+        if ($this->hospitalId && $this->domain !== $this->originalDomain) {
+            $this->showDomainConfirmModal = true;
+            return;
+        }
+
+        $this->executeSave();
+    }
+
+    public function confirmDomainChange()
+    {
+        $this->validate([
+            'confirmPassword' => 'required'
+        ]);
+
+        if (!Hash::check($this->confirmPassword, auth()->user()->password)) {
+            $this->addError('confirmPassword', 'كلمة المرور غير صحيحة.');
+            return;
+        }
+
+        $this->showDomainConfirmModal = false;
+        $this->executeSave();
+    }
+
+    private function executeSave()
+    {
         $data = [
             'name' => $this->name,
             'address' => $this->address,
@@ -104,6 +135,7 @@ class HospitalManager extends Component
         }
 
         $this->showModal = false;
+        $this->reset(['originalDomain', 'confirmPassword', 'showDomainConfirmModal']);
         session()->flash('success', $message);
     }
 

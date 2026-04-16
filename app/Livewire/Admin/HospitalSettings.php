@@ -14,6 +14,11 @@ class HospitalSettings extends Component
     public $name, $domain, $primary_color, $secondary_color, $font_family, $custom_footer;
     public $logo;
     public $existingLogo;
+    
+    // Domain Confirmation
+    public $originalDomain;
+    public $confirmPassword;
+    public $showDomainConfirmModal = false;
 
     public function mount()
     {
@@ -25,6 +30,7 @@ class HospitalSettings extends Component
 
         $this->name = $hospital->name;
         $this->domain = $hospital->domain;
+        $this->originalDomain = $hospital->domain;
         $this->primary_color = $hospital->primary_color;
         $this->secondary_color = $hospital->secondary_color;
         $this->font_family = $hospital->font_family;
@@ -50,6 +56,33 @@ class HospitalSettings extends Component
             'logo' => ['nullable', 'image', 'max:1024'],
         ]);
 
+        if ($this->domain !== $this->originalDomain) {
+            $this->showDomainConfirmModal = true;
+            return;
+        }
+
+        $this->executeSave();
+    }
+
+    public function confirmDomainChange()
+    {
+        $this->validate([
+            'confirmPassword' => 'required'
+        ]);
+
+        if (!\Illuminate\Support\Facades\Hash::check($this->confirmPassword, auth()->user()->password)) {
+            $this->addError('confirmPassword', 'كلمة المرور غير صحيحة.');
+            return;
+        }
+
+        $this->showDomainConfirmModal = false;
+        $this->executeSave();
+    }
+
+    private function executeSave()
+    {
+        $hospital = auth()->user()->hospital;
+
         $data = [
             'name' => $this->name,
             'domain' => $this->domain,
@@ -64,6 +97,7 @@ class HospitalSettings extends Component
         }
 
         $hospital->update($data);
+        $this->originalDomain = $this->domain;
 
         session()->flash('success', 'تم تحديث إعدادات الهوية البصرية بنجاح.');
     }

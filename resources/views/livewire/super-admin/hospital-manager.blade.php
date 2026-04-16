@@ -318,4 +318,40 @@
             </div>
         </div>
     @endif
+    {{-- Domain Change Confirmation Modal --}}
+    @if($showDomainConfirmModal)
+        <div class="fixed inset-0 z-[120] overflow-y-auto px-4">
+            <div class="flex items-center justify-center min-h-screen">
+                <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-md transition-opacity" wire:click="$set('showDomainConfirmModal', false)"></div>
+
+                <div class="bg-white rounded-[3rem] p-8 md:p-12 w-full max-w-md relative z-10 shadow-2xl animate-in zoom-in-95 duration-300 border border-red-100">
+                    <div class="text-center mb-8">
+                        <div class="w-20 h-20 bg-red-50 text-red-500 rounded-[2rem] flex items-center justify-center mx-auto mb-6">
+                            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                        </div>
+                        <h2 class="text-3xl font-black text-slate-900 mb-2">تنبيه أمني هام!</h2>
+                        <p class="text-slate-500 font-medium">أنت على وشك تغيير النطاق (الدومين) الخاص بهذا المشفى. هذا الإجراء قد يؤدي إلى انقطاع الخدمة عن المرضى والكوادر الطبية إذا لم يتم توجيه הـ DNS الجديد مسبقاً.</p>
+                    </div>
+
+                    <div class="bg-amber-50 rounded-2xl p-4 mb-8">
+                        <p class="text-center text-sm font-bold text-amber-700">الدومين القديم: <span class="font-mono text-amber-900" dir="ltr">{{ $originalDomain ?: 'بدون دومين' }}</span></p>
+                        <p class="text-center text-sm font-bold text-amber-700 mt-2">الدومين الجديد: <span class="font-mono text-amber-900" dir="ltr">{{ $domain ?: 'بدون دومين' }}</span></p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 text-center">أدخل كلمة مرور (المشرف العام) للتأكيد</label>
+                            <input type="password" wire:model="confirmPassword" class="w-full bg-slate-50 border-0 rounded-2xl py-4 px-6 font-bold text-slate-800 text-center focus:ring-4 focus:ring-red-100 transition-all outline-none" placeholder="••••••••">
+                            @error('confirmPassword') <span class="text-red-500 text-[10px] font-bold mt-1 block text-center">{{ $message }}</span> @enderror
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-3 mt-8">
+                        <button wire:click="confirmDomainChange" class="w-full py-5 bg-red-500 text-white rounded-2xl font-black shadow-xl shadow-red-100 hover:bg-red-600 transition-all active:scale-95">فهمت المخاطر، قم بالتغيير</button>
+                        <button wire:click="$set('showDomainConfirmModal', false)" class="w-full py-5 bg-slate-50 text-slate-500 rounded-2xl font-black hover:bg-slate-100 transition-all">إلغاء الأمر والتراجع</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
 </div>
