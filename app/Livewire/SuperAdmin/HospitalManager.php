@@ -25,15 +25,20 @@ class HospitalManager extends Component
 
     protected function rules()
     {
-        return [
+        $rules = [
             'name' => 'required|min:3',
             'domain' => 'nullable|string|max:255|unique:hospitals,domain,' . $this->hospitalId,
             'logo' => 'nullable|image|max:1024',
-            'adminName' => 'required_without:hospitalId',
-            'adminEmail' => 'required_without:hospitalId|email|unique:users,email',
-            'adminPhone' => 'required_without:hospitalId|unique:users,phone',
-            'adminPassword' => 'required_without:hospitalId|min:6',
         ];
+
+        if (!$this->hospitalId) {
+            $rules['adminName'] = 'required';
+            $rules['adminEmail'] = 'required|email|unique:users,email';
+            $rules['adminPhone'] = 'required|unique:users,phone';
+            $rules['adminPassword'] = 'required|min:6';
+        }
+
+        return $rules;
     }
 
     #[Layout('layouts.app')]
