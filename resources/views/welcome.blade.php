@@ -344,9 +344,9 @@
             </p>
 
             <div class="flex justify-center gap-10 mb-16 text-slate-500 font-black text-[10px] uppercase tracking-widest">
-                <a href="#" class="hover:text-white transition-colors">سياسة الخصوصية</a>
-                <a href="#" class="hover:text-white transition-colors">شروط الاستخدام</a>
-                <a href="#" class="hover:text-white transition-colors">الدعم الفني</a>
+                <a href="{{ route('privacy') }}" class="hover:text-white transition-colors">سياسة الخصوصية</a>
+                <a href="{{ route('terms') }}" class="hover:text-white transition-colors">شروط الاستخدام</a>
+                <a href="{{ route('support') }}" class="hover:text-white transition-colors">الدعم الفني</a>
             </div>
 
             <div class="pt-10 border-t border-slate-900">

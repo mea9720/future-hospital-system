@@ -41,6 +41,9 @@ Route::get('/', function () {
 Route::get('/screen/{doctorId}', PublicScreen::class)->name('public.screen');
 Route::get('/test-livewire', TestClick::class);
 Route::view('/suspended', 'suspended')->name('suspended');
+Route::view('/privacy', 'pages.privacy')->name('privacy');
+Route::view('/terms', 'pages.terms')->name('terms');
+Route::view('/support', 'pages.support')->name('support');
 
 /*
 |--------------------------------------------------------------------------
@@ -77,6 +80,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/super-admin/hospitals', \App\Livewire\SuperAdmin\HospitalManager::class)->name('super.hospitals');
         Route::get('/super-admin/admins', \App\Livewire\SuperAdmin\AdminManager::class)->name('super.admins');
         Route::get('/super-admin/doctors', \App\Livewire\SuperAdmin\DoctorDirectory::class)->name('super.doctors');
+        Route::get('/super-admin/tickets', \App\Livewire\SuperAdmin\SupportTicketManager::class)->name('super.tickets');
     });
 
     /*

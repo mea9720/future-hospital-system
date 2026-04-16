@@ -30,6 +30,11 @@ new class extends Component
         $notification = auth()->user()->notifications()->findOrFail($id);
         $notification->markAsRead();
         
+        // التوجيه بناءً على نوع الإشعار
+        if (isset($notification->data['type']) && $notification->data['type'] === 'support_ticket') {
+            return $this->redirect(route('super.tickets'), navigate: true);
+        }
+
         $user = auth()->user();
         if ($user->role === 'doctor') {
             $route = 'doctor.patients';
@@ -65,6 +70,9 @@ new class extends Component
                             </x-nav-link>
                             <x-nav-link :href="route('super.admins')" :active="request()->routeIs('super.admins')" wire:navigate>
                                 {{ __('إدارة المدراء') }}
+                            </x-nav-link>
+                            <x-nav-link :href="route('super.tickets')" :active="request()->routeIs('super.tickets')" wire:navigate>
+                                {{ __('تذاكر الدعم') }}
                             </x-nav-link>
                         @endif
 
@@ -113,30 +121,29 @@ new class extends Component
                 </div>
             </div>
 
-            <div class="hidden sm:flex sm:items-center sm:ms-6 gap-4">
-                {{-- جرس الإشعارات لجميع المستخدمين --}}
+            <div class="hidden sm:flex sm:items-center gap-4">
+                {{-- جرس الإشعارات --}}
                 @auth
-                    <x-dropdown align="right" width="64">
-                        <x-slot name="trigger">
-                            <button class="relative p-2 text-gray-400 hover:text-blue-600 transition-colors focus:outline-none" wire:poll.30s>
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                                @if($this->unreadNotifications->count() > 0)
-                                    <span class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-[10px] font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">
-                                        {{ $this->unreadNotifications->count() }}
-                                    </span>
-                                @endif
-                            </button>
-                        </x-slot>
-
-                        <x-slot name="content">
-                            <div class="w-80 md:w-96 bg-white overflow-hidden text-right" dir="rtl">
-                                {{-- Header --}}
-                                <div class="px-4 py-3 bg-slate-50 border-b border-gray-100 flex justify-between items-center">
-                                    <span class="text-xs font-black text-slate-700 uppercase tracking-wider">التنبيهات</span>
+                    <div class="relative flex items-center">
+                        <x-dropdown align="left" width="64">
+                            <x-slot name="trigger">
+                                <button class="relative p-2 text-slate-400 hover:text-blue-600 hover:bg-slate-50 rounded-xl transition-all focus:outline-none" wire:poll.30s>
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
                                     @if($this->unreadNotifications->count() > 0)
-                                        <button wire:click="markAsRead('all')" class="text-[10px] text-blue-600 hover:text-blue-800 font-bold transition-colors">تحديد الكل كمقروء</button>
+                                        <span class="absolute top-2.5 right-2.5 w-2.5 h-2.5 bg-red-500 border-2 border-white rounded-full"></span>
                                     @endif
-                                </div>
+                                </button>
+                            </x-slot>
+
+                            <x-slot name="content">
+                                <div class="w-80 md:w-96 bg-white overflow-hidden text-right border-0 shadow-2xl rounded-3xl" dir="rtl">
+                                    {{-- Header --}}
+                                    <div class="px-5 py-4 bg-slate-50/50 border-b border-slate-100 flex justify-between items-center">
+                                        <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest">مركز التنبيهات</span>
+                                        @if($this->unreadNotifications->count() > 0)
+                                            <button wire:click="markAsRead('all')" class="text-[10px] text-blue-600 hover:underline font-bold">تحديد الكل كمقروء</button>
+                                        @endif
+                                    </div>
 
                                 {{-- List --}}
                                 <div class="max-h-96 overflow-y-auto custom-scrollbar">
@@ -144,15 +151,25 @@ new class extends Component
                                         <div class="relative group px-4 py-4 hover:bg-blue-50/40 transition-all border-b border-gray-50 last:border-0">
                                             <div class="flex items-start gap-3">
                                                 {{-- Icon --}}
-                                                <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 shadow-sm transition-transform group-hover:scale-110">
-                                                    @if(isset($notification->data['doctor_name'])) ✨ @else 🗓️ @endif
-                                                </div>
+                                                @if(isset($notification->data['type']) && $notification->data['type'] === 'support_ticket')
+                                                    <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 shadow-sm border border-indigo-100 transition-transform group-hover:scale-110">
+                                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                                                    </div>
+                                                @else
+                                                    <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 shadow-sm border border-blue-100 transition-transform group-hover:scale-110">
+                                                        @if(isset($notification->data['doctor_name'])) ✨ @else 🗓️ @endif
+                                                    </div>
+                                                @endif
                                                 
                                                 {{-- Content --}}
                                                 <div class="flex-1 min-w-0 pr-2">
                                                     <div class="flex justify-between items-start mb-1">
                                                         <h4 class="text-sm font-black text-slate-900 truncate">
-                                                            {{ isset($notification->data['doctor_name']) ? 'توفر موعد جديد' : 'موعد جديد محجوز' }}
+                                                            @if(isset($notification->data['type']) && $notification->data['type'] === 'support_ticket')
+                                                                تذكرة دعم جديدة
+                                                            @else
+                                                                {{ isset($notification->data['doctor_name']) ? 'توفر موعد جديد' : 'موعد جديد محجوز' }}
+                                                            @endif
                                                         </h4>
                                                         <div class="flex items-center gap-2">
                                                             <span class="text-[9px] font-bold text-slate-400 shrink-0 bg-slate-100 px-1.5 py-0.5 rounded uppercase">{{ $notification->created_at->diffForHumans() }}</span>
@@ -166,7 +183,12 @@ new class extends Component
                                                     </p>
                                                     
                                                     <div class="mt-3">
-                                                        @if(auth()->user()->role === 'doctor')
+                                                        @if(auth()->user()->role === 'super_admin' && isset($notification->data['type']) && $notification->data['type'] === 'support_ticket')
+                                                            <button wire:click="viewNotification('{{ $notification->id }}')" class="w-full py-2 bg-indigo-600 text-white text-[10px] font-black rounded-lg hover:bg-indigo-700 transition-all shadow-sm flex items-center justify-center gap-2">
+                                                                <span>الانتقال لمركز الدعم</span>
+                                                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                                            </button>
+                                                        @elseif(auth()->user()->role === 'doctor')
                                                             <button wire:click="viewNotification('{{ $notification->id }}')" class="w-full py-2 bg-blue-600 text-white text-[10px] font-black rounded-lg hover:bg-blue-700 transition-all shadow-sm flex items-center justify-center gap-2">
                                                                 <span>فتح سجل المعاينة</span>
                                                                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
@@ -184,6 +206,7 @@ new class extends Component
                                                     </div>
                                                 </div>
                                             </div>
+                                        </div>
                                         @empty
                                             <div class="py-12 flex flex-col items-center justify-center opacity-40 text-center">
                                                 <div class="text-5xl mb-4">📭</div>
@@ -193,7 +216,8 @@ new class extends Component
                                     </div>
                                 </div>
                             </x-slot>
-                    </x-dropdown>
+                        </x-dropdown>
+                    </div>
                 @endauth
 
                 <x-dropdown align="right" width="48">
