@@ -5,12 +5,17 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'منصة الشفاء الموحدة') }} - بوابة الوصول</title>
+        @php
+            $currentHospital = config('app.current_hospital');
+            $siteTitle = $currentHospital ? $currentHospital->name : config('app.name', 'منصة الشفاء الموحدة');
+            $siteFavicon = $currentHospital && $currentHospital->logo ? asset('storage/' . $currentHospital->logo) : asset('images/logo.png?v=2');
+        @endphp
+        <title>{{ $siteTitle }} - بوابة الوصول</title>
 
         <!-- Favicon / Site Icon -->
-        <link rel="icon" type="image/png" href="{{ asset('images/logo.png?v=2') }}">
-        <link rel="shortcut icon" href="{{ asset('images/logo.png?v=2') }}">
-        <link rel="apple-touch-icon" href="{{ asset('images/logo.png?v=2') }}">
+        <link rel="icon" type="image/png" href="{{ $siteFavicon }}">
+        <link rel="shortcut icon" href="{{ $siteFavicon }}">
+        <link rel="apple-touch-icon" href="{{ $siteFavicon }}">
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

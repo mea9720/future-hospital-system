@@ -3,9 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>منصة الشفاء الموحدة - نظام حجز المواعد الطبي المتكامل</title>
+    <title>{{ isset($currentHospital) ? $currentHospital->name : 'منصة الشفاء الموحدة - نظام حجز المواعد الطبي المتكامل' }}</title>
     
-    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
+    <link rel="icon" type="image/png" href="{{ isset($currentHospital) && $currentHospital->logo ? asset('storage/' . $currentHospital->logo) : asset('images/logo.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
