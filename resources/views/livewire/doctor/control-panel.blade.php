@@ -1,8 +1,18 @@
 <div class="p-6 max-w-7xl mx-auto" dir="rtl">
     <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
         <div>
-            <h1 class="text-2xl font-bold text-gray-800">لوحة تحكم العيادة</h1>
-            <p class="text-gray-500">{{ now()->translatedFormat('l، j F Y') }}</p>
+            <div class="flex flex-col md:flex-row md:items-center gap-3">
+                <h1 class="text-2xl font-bold text-gray-800">لوحة تحكم العيادة</h1>
+                @php
+                    $hospital = auth()->user()->hospital;
+                @endphp
+                @if($hospital && $hospital->subscription_end_date)
+                    <span class="inline-flex max-w-max px-3 py-1 text-xs font-bold rounded-2xl border {{ $hospital->subscription_end_date->isPast() ? 'bg-red-50 text-red-600 border-red-200' : 'bg-emerald-50 text-emerald-600 border-emerald-200' }}">
+                        ترخيص المنشأة: {{ $hospital->subscription_end_date->isPast() ? 'منتهي' : 'صالح حتى' }} ({{ $hospital->subscription_end_date->format('Y-m-d') }})
+                    </span>
+                @endif
+            </div>
+            <p class="text-gray-500 mt-1">{{ now()->translatedFormat('l، j F Y') }}</p>
         </div>
         
         <div class="flex flex-wrap gap-3 items-center w-full md:w-auto">

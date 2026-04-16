@@ -66,10 +66,28 @@
                         </div>
 
                         <h3 class="text-2xl font-black text-slate-900 mb-2">{{ $hospital->name }}</h3>
-                        <p class="text-slate-400 text-sm font-medium mb-6 flex items-center gap-2">
+                        <p class="text-slate-400 text-sm font-medium mb-4 flex items-center gap-2">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                             {{ $hospital->address ?? 'العنوان غير محدد' }}
                         </p>
+
+                        <div class="mb-6 p-3 rounded-2xl border flex items-center gap-3 {{ $hospital->subscription_end_date && $hospital->subscription_end_date->isPast() ? 'bg-red-50 border-red-100 text-red-600' : 'bg-blue-50/50 border-blue-50 text-blue-600' }}">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                            <div class="text-xs font-bold w-full">
+                                <div class="flex justify-between items-center w-full">
+                                    <span>الترخيص السنوي:</span>
+                                    <span>
+                                        @if(!$hospital->subscription_end_date)
+                                            <span class="text-slate-400">غير محدد</span>
+                                        @elseif($hospital->subscription_end_date->isPast())
+                                            منتهي ({{ $hospital->subscription_end_date->format('Y-m-d') }})
+                                        @else
+                                            صالح ({{ $hospital->subscription_end_date->format('Y-m-d') }})
+                                        @endif
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
 
                         <div class="grid grid-cols-2 gap-4 pt-6 border-t border-slate-50 mb-8">
                             <div class="text-center">
@@ -253,6 +271,18 @@
                                 <div>
                                     <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">رقم التواصل</label>
                                     <input type="text" wire:model="phone" class="w-full bg-slate-50 border-0 rounded-2xl py-4 px-6 font-bold text-slate-800 focus:ring-4 focus:ring-blue-100 transition-all outline-none" placeholder="00963XXXXXXXX">
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">تاريخ بدء الاشتراك</label>
+                                        <input type="date" wire:model="subscription_start_date" class="w-full bg-slate-50 border-0 rounded-2xl py-4 px-6 font-bold text-slate-800 focus:ring-4 focus:ring-blue-100 transition-all outline-none">
+                                        @error('subscription_start_date') <span class="text-red-500 text-[10px] font-bold mt-1 block">{{ $message }}</span> @enderror
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">تاريخ انتهاء الاشتراك</label>
+                                        <input type="date" wire:model="subscription_end_date" class="w-full bg-slate-50 border-0 rounded-2xl py-4 px-6 font-bold text-slate-800 focus:ring-4 focus:ring-blue-100 transition-all outline-none">
+                                        @error('subscription_end_date') <span class="text-red-500 text-[10px] font-bold mt-1 block">{{ $message }}</span> @enderror
+                                    </div>
                                 </div>
                                 <div>
                                     <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">شعار المنشأة (اختياري)</label>

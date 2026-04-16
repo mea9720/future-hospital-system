@@ -2,7 +2,17 @@
 <div class="p-6 max-w-7xl mx-auto" dir="rtl">
     <div class="flex flex-col md:flex-row justify-between items-center mb-10 gap-6">
         <div>
-            <h1 class="text-4xl font-black text-slate-900 tracking-tight tracking-tighter">إدارة المشفى المركزية</h1>
+            <div class="flex items-center gap-4">
+                <h1 class="text-4xl font-black text-slate-900 tracking-tight tracking-tighter">إدارة المشفى المركزية</h1>
+                @php
+                    $hospital = auth()->user()->hospital;
+                @endphp
+                @if($hospital && $hospital->subscription_end_date)
+                    <span class="px-3 py-1 text-sm font-bold rounded-2xl border flex items-center gap-2 {{ $hospital->subscription_end_date->isPast() ? 'bg-red-50 text-red-600 border-red-200' : 'bg-emerald-50 text-emerald-600 border-emerald-200' }}">
+                        الترخيص: {{ $hospital->subscription_end_date->isPast() ? 'منتهي' : 'صالح حتى' }} ({{ $hospital->subscription_end_date->format('Y-m-d') }})
+                    </span>
+                @endif
+            </div>
             <p class="text-slate-500 mt-2 font-medium flex items-center gap-2">
                 <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
                 نظرة شاملة على أداء العيادات لليوم: {{ now()->translatedFormat('l, j F Y') }}

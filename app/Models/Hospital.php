@@ -17,6 +17,14 @@ class Hospital extends Model
         'font_family',
         'custom_footer',
         'is_active',
+        'subscription_start_date',
+        'subscription_end_date',
+    ];
+
+    protected $casts = [
+        'subscription_start_date' => 'date',
+        'subscription_end_date' => 'date',
+        'is_active' => 'boolean',
     ];
 
     public function users()

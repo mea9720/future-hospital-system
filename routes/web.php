@@ -40,6 +40,7 @@ Route::get('/', function () {
 
 Route::get('/screen/{doctorId}', PublicScreen::class)->name('public.screen');
 Route::get('/test-livewire', TestClick::class);
+Route::view('/suspended', 'suspended')->name('suspended');
 
 /*
 |--------------------------------------------------------------------------

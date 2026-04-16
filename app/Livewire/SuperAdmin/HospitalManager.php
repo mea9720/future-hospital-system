@@ -19,6 +19,7 @@ class HospitalManager extends Component
     // Hospital Data
     public $hospitalId = null;
     public $name, $address, $phone, $logo, $domain;
+    public $subscription_start_date, $subscription_end_date;
     
     // Admin User Data (for new hospital)
     public $adminName, $adminEmail, $adminPhone, $adminPassword;
@@ -34,6 +35,8 @@ class HospitalManager extends Component
             'name' => 'required|min:3',
             'domain' => 'nullable|string|max:255|unique:hospitals,domain,' . $this->hospitalId,
             'logo' => 'nullable|image|max:1024',
+            'subscription_start_date' => 'nullable|date',
+            'subscription_end_date' => 'nullable|date|after_or_equal:subscription_start_date',
         ];
 
         if (!$this->hospitalId) {
@@ -58,7 +61,9 @@ class HospitalManager extends Component
 
     public function openModal()
     {
-        $this->reset(['hospitalId', 'name', 'address', 'phone', 'logo', 'domain', 'adminName', 'adminEmail', 'adminPhone', 'adminPassword', 'originalDomain', 'confirmPassword', 'showDomainConfirmModal']);
+        $this->reset(['hospitalId', 'name', 'address', 'phone', 'logo', 'domain', 'subscription_start_date', 'subscription_end_date', 'adminName', 'adminEmail', 'adminPhone', 'adminPassword', 'originalDomain', 'confirmPassword', 'showDomainConfirmModal']);
+        $this->subscription_start_date = now()->format('Y-m-d');
+        $this->subscription_end_date = now()->addYear()->format('Y-m-d');
         $this->showModal = true;
     }
 
@@ -71,6 +76,8 @@ class HospitalManager extends Component
         $this->phone = $hospital->phone;
         $this->domain = $hospital->domain;
         $this->originalDomain = $hospital->domain;
+        $this->subscription_start_date = $hospital->subscription_start_date ? $hospital->subscription_start_date->format('Y-m-d') : null;
+        $this->subscription_end_date = $hospital->subscription_end_date ? $hospital->subscription_end_date->format('Y-m-d') : null;
         // Don't fetch admin details unless we plan to edit them too. Here we only edit hospital facts.
         $this->showModal = true;
     }
@@ -109,6 +116,8 @@ class HospitalManager extends Component
             'address' => $this->address,
             'phone' => $this->phone,
             'domain' => $this->domain,
+            'subscription_start_date' => $this->subscription_start_date ?: null,
+            'subscription_end_date' => $this->subscription_end_date ?: null,
         ];
 
         if ($this->logo) {
