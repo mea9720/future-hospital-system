@@ -6,10 +6,16 @@
                 <h1 class="text-4xl font-black text-slate-900 mb-2">الإدارة العامة للمنظومة</h1>
                 <p class="text-slate-500 font-medium">إدارة المنشآت الطبية الملحقة وتعيين مدراء النظام</p>
             </div>
-            <button wire:click="openModal" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-3xl font-black shadow-xl shadow-blue-100 transition-all active:scale-95 flex items-center gap-3">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"/></svg>
-                <span>إضافة مشفى جديد</span>
-            </button>
+            <div class="flex flex-wrap gap-4">
+                <button wire:click="openModal" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-3xl font-black shadow-xl shadow-blue-100 transition-all active:scale-95 flex items-center gap-3">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                    <span>إضافة مشفى عام</span>
+                </button>
+                <button wire:click="openClinicModal" class="bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-4 rounded-3xl font-black shadow-xl shadow-emerald-100 transition-all active:scale-95 flex items-center gap-3">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"/></svg>
+                    <span>إضافة عيادة تخصصية</span>
+                </button>
+            </div>
         </div>
 
         @if (session()->has('success'))
@@ -52,20 +58,25 @@
                     
                     <div class="relative z-10">
                         <div class="flex justify-between items-start mb-8 gap-4">
-                            <div class="w-20 h-20 bg-gradient-to-br from-slate-100 to-slate-50 rounded-3xl flex items-center justify-center text-4xl shadow-sm border border-white shrink-0">
-                                🏥
+                            <div class="w-16 h-16 {{ $hospital->type === 'hospital' ? 'bg-blue-50 text-blue-600' : 'bg-emerald-50 text-emerald-600' }} rounded-2xl flex items-center justify-center text-3xl shadow-sm border border-white shrink-0">
+                                {{ $hospital->type === 'hospital' ? '🏥' : '🦷' }}
                             </div>
-                            <div class="flex items-center gap-2 flex-wrap justify-end">
-                                <button wire:click="editHospital({{ $hospital->id }})" class="p-2 transition-all hover:bg-blue-50 text-slate-400 hover:text-blue-600 rounded-xl" title="تعديل بيانات المشفى">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-                                </button>
-                                <button wire:click="toggleStatus({{ $hospital->id }})" class="px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border {{ $hospital->is_active ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-red-50 text-red-600 border-red-100' }}">
-                                    {{ $hospital->is_active ? 'نشط' : 'متوقف' }}
-                                </button>
+                            <div class="flex flex-col items-end gap-2">
+                                <div class="flex items-center gap-2">
+                                    <button wire:click="editHospital({{ $hospital->id }})" class="p-2 transition-all hover:bg-blue-50 text-slate-400 hover:text-blue-600 rounded-xl" title="تعديل بيانات المنشأة">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                    </button>
+                                    <button wire:click="toggleStatus({{ $hospital->id }})" class="px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border {{ $hospital->is_active ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-red-50 text-red-600 border-red-100' }}">
+                                        {{ $hospital->is_active ? 'نشط' : 'متوقف' }}
+                                    </button>
+                                </div>
+                                <span class="px-2 py-1 rounded-lg text-[9px] font-black uppercase {{ $hospital->type === 'hospital' ? 'bg-blue-100 text-blue-700' : 'bg-emerald-100 text-emerald-700' }}">
+                                    {{ $hospital->type === 'hospital' ? 'مشفى عام' : 'عيادة تخصصية' }}
+                                </span>
                             </div>
                         </div>
 
-                        <h3 class="text-2xl font-black text-slate-900 mb-2">{{ $hospital->name }}</h3>
+                        <h3 class="text-xl font-black text-slate-900 mb-2">{{ $hospital->name }}</h3>
                         <p class="text-slate-400 text-sm font-medium mb-4 flex items-center gap-2">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                             {{ $hospital->address ?? 'العنوان غير محدد' }}
@@ -246,93 +257,89 @@
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
-                        {{-- Hospital Info --}}
+                        {{-- Facility Info --}}
                         <div class="space-y-6">
                             <div class="pb-4 border-b border-slate-100">
-                                <h3 class="text-lg font-black text-blue-600 mb-1">بيانات المشفى</h3>
-                                <p class="text-[10px] text-slate-400 font-bold uppercase">المعلومات الأساسية للمنشأة</p>
+                                <h3 class="text-lg font-black text-blue-600 mb-1">بيانات المنشأة</h3>
+                                <p class="text-[10px] text-slate-400 font-bold uppercase">المعلومات الأساسية للمركز الطبي</p>
                             </div>
                             
                             <div class="space-y-4">
                                 <div>
-                                    <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">اسم المشفى</label>
-                                    <input type="text" wire:model="name" class="w-full bg-slate-50 border-0 rounded-2xl py-4 px-6 font-bold text-slate-800 focus:ring-4 focus:ring-blue-100 transition-all outline-none" placeholder="مشفى الأمل">
+                                    <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">نوع المنشأة</label>
+                                    <select wire:model="type" class="w-full bg-slate-50 border-0 rounded-2xl py-4 px-6 font-bold text-slate-800 focus:ring-4 focus:ring-blue-100 transition-all outline-none appearance-none">
+                                        <option value="hospital">مشفى عام 🏥</option>
+                                        <option value="dental_clinic">عيادة أسنان تخصصية 🦷</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">اسم المنشأة</label>
+                                    <input type="text" wire:model="name" class="w-full bg-slate-50 border-0 rounded-2xl py-4 px-6 font-bold text-slate-800 focus:ring-4 focus:ring-blue-100 transition-all outline-none" placeholder="اكتب اسم المركز...">
                                     @error('name') <span class="text-red-500 text-[10px] font-bold mt-1 block">{{ $message }}</span> @enderror
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">الدومين / النطاق الخاص بالمشفى (اختياري)</label>
+                                    <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">الدومين / النطاق الخاص (اختياري)</label>
                                     <input type="text" wire:model="domain" class="w-full bg-slate-50 border-0 rounded-2xl py-4 px-6 font-bold text-slate-800 focus:ring-4 focus:ring-blue-100 transition-all outline-none" placeholder="example.com">
                                     @error('domain') <span class="text-red-500 text-[10px] font-bold mt-1 block">{{ $message }}</span> @enderror
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">العنوان</label>
+                                    <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">العنوان التفصيلي</label>
                                     <input type="text" wire:model="address" class="w-full bg-slate-50 border-0 rounded-2xl py-4 px-6 font-bold text-slate-800 focus:ring-4 focus:ring-blue-100 transition-all outline-none" placeholder="المدينة، الشارع">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">رقم التواصل</label>
-                                    <input type="text" wire:model="phone" class="w-full bg-slate-50 border-0 rounded-2xl py-4 px-6 font-bold text-slate-800 focus:ring-4 focus:ring-blue-100 transition-all outline-none" placeholder="00963XXXXXXXX">
                                 </div>
                                 <div class="grid grid-cols-2 gap-4">
                                     <div>
-                                        <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">تاريخ بدء الاشتراك</label>
+                                        <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">بدء الاشتراك</label>
                                         <input type="date" wire:model="subscription_start_date" class="w-full bg-slate-50 border-0 rounded-2xl py-4 px-6 font-bold text-slate-800 focus:ring-4 focus:ring-blue-100 transition-all outline-none">
-                                        @error('subscription_start_date') <span class="text-red-500 text-[10px] font-bold mt-1 block">{{ $message }}</span> @enderror
                                     </div>
                                     <div>
-                                        <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">تاريخ انتهاء الاشتراك</label>
+                                        <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">انتهاء الاشتراك</label>
                                         <input type="date" wire:model="subscription_end_date" class="w-full bg-slate-50 border-0 rounded-2xl py-4 px-6 font-bold text-slate-800 focus:ring-4 focus:ring-blue-100 transition-all outline-none">
-                                        @error('subscription_end_date') <span class="text-red-500 text-[10px] font-bold mt-1 block">{{ $message }}</span> @enderror
                                     </div>
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">شعار المنشأة (اختياري)</label>
+                                    <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">شعار المركز (اختياري)</label>
                                     <div class="flex items-center gap-4">
-                                        @if ($logo)
-                                            <div class="w-16 h-16 rounded-2xl overflow-hidden bg-slate-50 border border-slate-100 shrink-0">
-                                                <img src="{{ $logo->temporaryUrl() }}" class="w-full h-full object-cover">
-                                            </div>
-                                        @endif
                                         <div class="flex-1 w-full relative group">
                                             <input type="file" wire:model="logo" id="logoUpload" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer text-sm" accept="image/*">
-                                            <div class="w-full bg-white border-2 border-dashed border-slate-200 rounded-2xl py-4 px-6 font-bold text-slate-500 group-hover:border-blue-300 group-hover:bg-blue-50/30 transition-all flex items-center justify-center gap-2">
-                                                <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                                <span>انقر لرفع الشعار الخاص بالعيادة</span>
+                                            <div class="w-full bg-white border-2 border-dashed border-slate-200 rounded-2xl py-4 px-6 font-bold text-slate-500 group-hover:border-blue-300 group-hover:bg-blue-50/30 transition-all flex items-center justify-center gap-2 text-center text-[10px]">
+                                                <span>انقر لرفع الشعار الخاص</span>
                                             </div>
                                         </div>
                                     </div>
                                     @error('logo') <span class="text-red-500 text-[10px] font-bold mt-1 block">{{ $message }}</span> @enderror
-                                    <div wire:loading wire:target="logo" class="text-blue-500 text-[10px] font-bold mt-2">جاري الرفع...</div>
                                 </div>
                             </div>
                         </div>
 
-                        {{-- Admin Info --}}
+                        {{-- Admin/Doctor Info --}}
                         @if(!$hospitalId)
                         <div class="space-y-6">
                             <div class="pb-4 border-b border-slate-100">
-                                <h3 class="text-lg font-black text-emerald-600 mb-1">بيانات مدير النظام</h3>
-                                <p class="text-[10px] text-slate-400 font-bold uppercase">حساب تسجيل الدخول للمدير الإداري</p>
+                                <h3 class="text-lg font-black {{ $type === 'hospital' ? 'text-emerald-600' : 'text-blue-600' }} mb-1">
+                                    {{ $type === 'hospital' ? 'بيانات مدير النظام' : 'بيانات طبيب العيادة' }}
+                                </h3>
+                                <p class="text-[10px] text-slate-400 font-bold uppercase">صلاحيات الإدارة والوصول الكامل</p>
                             </div>
 
                             <div class="space-y-4">
                                 <div>
-                                    <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">اسم المدير</label>
-                                    <input type="text" wire:model="adminName" class="w-full bg-slate-50 border-0 rounded-2xl py-4 px-6 font-bold text-slate-800 focus:ring-4 focus:ring-emerald-100 transition-all outline-none" placeholder="الاسم الكامل">
+                                    <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">اسم الشخص المسؤول</label>
+                                    <input type="text" wire:model="adminName" class="w-full bg-slate-50 border-0 rounded-2xl py-4 px-6 font-bold text-slate-800 focus:ring-4 {{ $type === 'hospital' ? 'focus:ring-emerald-100' : 'focus:ring-blue-100' }} transition-all outline-none" placeholder="الاسم الكامل">
                                     @error('adminName') <span class="text-red-500 text-[10px] font-bold mt-1 block">{{ $message }}</span> @enderror
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">البريد الإلكتروني الرسمي</label>
-                                    <input type="email" wire:model="adminEmail" class="w-full bg-slate-50 border-0 rounded-2xl py-4 px-6 font-bold text-slate-800 focus:ring-4 focus:ring-emerald-100 transition-all outline-none" placeholder="admin@hospital.com">
+                                    <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">البريد الإلكتروني للوصول</label>
+                                    <input type="email" wire:model="adminEmail" class="w-full bg-slate-50 border-0 rounded-2xl py-4 px-6 font-bold text-slate-800 focus:ring-4 {{ $type === 'hospital' ? 'focus:ring-emerald-100' : 'focus:ring-blue-100' }} transition-all outline-none" placeholder="login@example.com">
                                     @error('adminEmail') <span class="text-red-500 text-[10px] font-bold mt-1 block">{{ $message }}</span> @enderror
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">رقم هاتف المدير</label>
-                                    <input type="text" wire:model="adminPhone" class="w-full bg-slate-50 border-0 rounded-2xl py-4 px-6 font-bold text-slate-800 focus:ring-4 focus:ring-emerald-100 transition-all outline-none" placeholder="05XXXXXXXX">
+                                    <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">رقم الهاتف المختصر</label>
+                                    <input type="text" wire:model="adminPhone" class="w-full bg-slate-50 border-0 rounded-2xl py-4 px-6 font-bold text-slate-800 focus:ring-4 {{ $type === 'hospital' ? 'focus:ring-emerald-100' : 'focus:ring-blue-100' }} transition-all outline-none" placeholder="05XXXXXXXX">
                                     @error('adminPhone') <span class="text-red-500 text-[10px] font-bold mt-1 block">{{ $message }}</span> @enderror
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">كلمة المرور</label>
-                                    <input type="password" wire:model="adminPassword" class="w-full bg-slate-50 border-0 rounded-2xl py-4 px-6 font-bold text-slate-800 focus:ring-4 focus:ring-emerald-100 transition-all outline-none" placeholder="••••••••">
+                                    <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2 mr-1">كلمة المرور الافتراضية</label>
+                                    <input type="password" wire:model="adminPassword" class="w-full bg-slate-50 border-0 rounded-2xl py-4 px-6 font-bold text-slate-800 focus:ring-4 {{ $type === 'hospital' ? 'focus:ring-emerald-100' : 'focus:ring-blue-100' }} transition-all outline-none" placeholder="••••••••">
                                     @error('adminPassword') <span class="text-red-500 text-[10px] font-bold mt-1 block">{{ $message }}</span> @enderror
                                 </div>
                             </div>

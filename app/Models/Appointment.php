@@ -19,7 +19,10 @@ class Appointment extends Model
         'patient_name',      // تأكد من وجود هذا
         'patient_surname',   // تأكد من وجود هذا
         'patient_phone',
-        'medical_notes'
+        'medical_notes',
+        'dental_procedure',
+        'duration_minutes',
+        'dental_chair'
     ];
 
     protected static function booted()
@@ -34,9 +37,12 @@ class Appointment extends Model
     // أضف هذه العلاقة هنا:
     public function patient()
     {
-        // نربط الموعد بالمستخدم (المريض) عبر حقل patient_id
-        return $this->belongsTo(User::class, 'patient_id');
         return $this->belongsTo(Patient::class);
+    }
+
+    public function hospital()
+    {
+        return $this->belongsTo(Hospital::class);
     }
 
     // علاقة إضافية للطبيب (اختياري لكن مفيد)

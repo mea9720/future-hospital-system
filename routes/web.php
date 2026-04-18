@@ -67,6 +67,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             return redirect()->route('doctor.dashboard');
         }
         if (auth()->user()->role === 'nurse') {
+            if (auth()->user()->hospital && auth()->user()->hospital->type === 'dental_clinic') {
+                return redirect()->route('nurse.dental-schedule');
+            }
             return redirect()->route('nurse.schedule');
         }
         // الافتراضي للمريض هو الدخول للوحة المرضى
@@ -108,7 +111,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/doctor/staff', ManageStaff::class)->name('doctor.staff');
         Route::get('/doctor/manage-staff', ManageStaff::class)->name('doctor.manage-staff');
         Route::get('/doctor/schedule', ScheduleManager::class)->name('doctor.schedule');
+        Route::get('/doctor/dental-schedule', \App\Livewire\Doctor\DentalScheduler::class)->name('doctor.dental-schedule');
         Route::get('/doctor/patients', PatientManager::class)->name('doctor.patients');
+        Route::get('/doctor/procedures', \App\Livewire\Doctor\ManageProcedures::class)->name('doctor.procedures');
         });
 
     /*
@@ -117,6 +122,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware(['role:nurse'])->group(function () {
         // تم تغيير الاسم هنا من schedules إلى schedule ليتطابق مع ملف navigation.blade.php
         Route::get('/nurse/schedules', ScheduleManager::class)->name('nurse.schedule');
+        Route::get('/nurse/dental-schedule', \App\Livewire\Doctor\DentalScheduler::class)->name('nurse.dental-schedule');
         Route::get('/nurse/patients', PatientManager::class)->name('nurse.patients');
     });
 });

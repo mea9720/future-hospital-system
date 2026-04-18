@@ -13,10 +13,73 @@ class BookingSystem extends Component
 {
     public $hospitalId = null;
 
+    // مسار الحجز
+    public $step = 1; 
+    public $isDentalClinic = false;
+    public $selectedDate;
+    public $availableSlots = [];
+    public $workingHours = [];
+
+    public function updatedSelectedDate($value)
+    {
+        if ($value) {
+            $this->calculateSlots();
+        }
+    }
+
+    public function getDaysProperty()
+    {
+        $days = [];
+        for ($i = 0; $i < 7; $i++) {
+            $date = now()->addDays($i);
+            $days[] = [
+                'full' => $date->format('Y-m-d'),
+                'day' => $date->translatedFormat('D'),
+                'num' => $date->format('d'),
+                'month' => $date->translatedFormat('M'),
+            ];
+        }
+        return $days;
+    }
+
+    public function calculateSlots()
+    {
+        if (!$this->selectedDoctorIdToBook || !$this->selectedDate) return;
+
+        $this->availableSlots = [];
+
+        // جلب المواعيد التي تم فتحها للجمهور فقط (Available Slots)
+        $appointments = \App\Models\Appointment::where('doctor_id', $this->selectedDoctorIdToBook)
+            ->whereDate('appointment_time', $this->selectedDate)
+            ->where('status', 'available')
+            ->where('appointment_time', '>', now())
+            ->orderBy('appointment_time')
+            ->get();
+
+        foreach ($appointments as $app) {
+            $this->availableSlots[] = [
+                'id' => $app->id,
+                'time' => \Carbon\Carbon::parse($app->appointment_time)->format('H:i'),
+                'duration' => $app->duration_minutes,
+                'is_busy' => false // بما أنها available فهي ليست busy
+            ];
+        }
+    }
+
     public function mount($hospitalId = null)
     {
         $this->hospitalId = $hospitalId ?? config('app.current_hospital_id');
+        $this->selectedDate = now()->format('Y-m-d');
         
+        // التحقق من نوع المنشأة
+        $hospital = \App\Models\Hospital::find($this->hospitalId);
+        if ($hospital && $hospital->type === 'dental_clinic') {
+            $this->isDentalClinic = true;
+            $this->selectedSpecialization = 'dental'; // قيمة افتراضية للبحث
+            // إذا كانت عيادة صغيرة، ننتقل فوراً لاختيار الطبيب أو الموعد
+            $this->step = 2; 
+        }
+
         if (Auth::check() && Auth::user()->role === 'patient') {
             $user = Auth::user();
             $parts = explode(' ', $user->name, 2);
@@ -26,8 +89,6 @@ class BookingSystem extends Component
         }
     }
 
-    // مسار الحجز
-    public $step = 1; // 1: التخصص, 2: الطبيب, 3: الموعد
     public $selectedSpecialization = null;
     public $selectedDoctorIdToBook = null;
 
@@ -71,11 +132,15 @@ class BookingSystem extends Component
             
             $specializations = $query->pluck('specialization');
         } elseif ($this->step === 2) {
-            $query = User::where('role', 'doctor')
-                ->where('specialization', $this->selectedSpecialization);
+            $query = User::where('role', 'doctor');
                 
-            if ($this->hospitalId) {
+            if ($this->isDentalClinic) {
                 $query->where('hospital_id', $this->hospitalId);
+            } else {
+                $query->where('specialization', $this->selectedSpecialization);
+                if ($this->hospitalId) {
+                    $query->where('hospital_id', $this->hospitalId);
+                }
             }
             
             $doctors = $query->get();
@@ -124,17 +189,46 @@ class BookingSystem extends Component
         }
     }
 
+    public $selectedTime;
+
+    public function requestTime($time)
+    {
+        $this->selectedTime = $time;
+        // البحث عن موعد "مفتوح عام" في هذا الوقت إذا وجد، وإلا سننشئ واحداً جديداً عند التأكيد
+        $appointment = Appointment::where('doctor_id', $this->selectedDoctorIdToBook)
+            ->whereDate('appointment_time', $this->selectedDate)
+            ->whereTime('appointment_time', $time . ':00')
+            ->where('status', 'available')
+            ->first();
+
+        if ($appointment) {
+            $this->selectedAppointmentId = $appointment->id;
+        } else {
+            // سنقوم بإنشاء الموعد لاحقاً في bookAppointment
+            $this->selectedAppointmentId = 'new';
+        }
+    }
+
+    public function notifyWhenAvailable()
+    {
+        if (!Auth::check()) {
+            session()->flash('error', 'يرجى تسجيل الدخول لتتمكن من تلقي التنبيهات.');
+            return;
+        }
+
+        \App\Models\AppointmentRequest::firstOrCreate([
+            'email' => Auth::user()->email,
+            'hospital_id' => $this->hospitalId,
+            'requested_date' => $this->selectedDate,
+        ]);
+
+        session()->flash('success', 'تم تسجيل طلبك! سنقوم بإرسال رسالة لبريدك الإلكتروني فور توفر مواعيد جديدة. يرجى تفقد بريدك (وقسم الرسائل غير المرغوب فيها Spam) بانتظام.');
+    }
+
     public function selectAppointment($id)
     {
-        $id = (int) $id;
-        $exists = Appointment::where('id', $id)->where('status', 'available')->exists();
-
-        if ($exists) {
-            $this->selectedAppointmentId = $id;
-            $this->resetValidation();
-        } else {
-            session()->flash('error', 'عذراً، هذا الموعد لم يعد متاحاً للاختيار.');
-        }
+        $this->selectedAppointmentId = $id;
+        $this->resetValidation();
     }
 
     public function bookAppointment()
@@ -142,14 +236,11 @@ class BookingSystem extends Component
         $isAuthPatient = Auth::check() && Auth::user()->role === 'patient';
 
         if (! $isAuthPatient) {
-            $this->validate([
-                'name' => 'required|min:2',
-                'surname' => 'required|min:2',
-                'phone' => 'required|numeric',
-            ]);
+            session()->flash('error', 'يرجى تسجيل الدخول لإتمام الحجز بنجاح.');
+            return;
         }
 
-        $fullPhone = $isAuthPatient ? Auth::user()->phone : '+963' . ltrim($this->phone, '0');
+        $fullPhone = Auth::user()->phone;
 
         // منع الحجز المكرر عند نفس الطبيب بصيغة أكثر تفصيلاً
         $existingActive = Appointment::where('patient_phone', $fullPhone)
@@ -163,9 +254,20 @@ class BookingSystem extends Component
             return;
         }
 
-        $appointment = Appointment::where('id', $this->selectedAppointmentId)
-                                  ->where('status', 'available')
-                                  ->first();
+        $appointment = null;
+        if ($this->selectedAppointmentId === 'new') {
+            $appointment = Appointment::create([
+                'doctor_id' => $this->selectedDoctorIdToBook,
+                'hospital_id' => $this->hospitalId,
+                'appointment_time' => $this->selectedDate . ' ' . $this->selectedTime . ':00',
+                'status' => 'available',
+                'duration_minutes' => 30,
+            ]);
+        } else {
+            $appointment = Appointment::where('id', $this->selectedAppointmentId)
+                                      ->where('status', 'available')
+                                      ->first();
+        }
 
         if ($appointment) {
             // حل مشكلة مفتاح foreign key
@@ -213,32 +315,29 @@ class BookingSystem extends Component
             $this->lastBookedAppointment = $appointment;
             $this->showTicket = true;
 
-            session()->flash('success', 'تم حجز موعدك بنجاح!');
+            // إرسال إيميل التأكيد للمريض
+            try {
+                if ($isAuthPatient && Auth::user()->email) {
+                    \Illuminate\Support\Facades\Mail::to(Auth::user()->email)->send(new \App\Mail\AppointmentConfirmationMail($appointment));
+                }
+            } catch (\Exception $e) {
+                // تجاهل خطأ الإرسال حالياً
+            }
+
+            session()->flash('success', 'تم حجز موعدك بنجاح! تفاصيل الموعد مرسلة إلى بريدك.');
             
-            // إعادة تعيين حقول الإدخال وإرجاع الخطوات للبداية (إضافي للتحسين)
-            $this->reset(['name', 'surname', 'phone', 'selectedAppointmentId', 'step', 'selectedSpecialization', 'selectedDoctorIdToBook']);
+            // إعادة تعيين حقول الإدخال مع احترام نوع العيادة
+            if ($this->isDentalClinic) {
+                $this->reset(['name', 'surname', 'phone', 'selectedAppointmentId', 'selectedDoctorIdToBook']);
+                $this->step = 2;
+                $this->selectedSpecialization = 'dental';
+            } else {
+                $this->reset(['name', 'surname', 'phone', 'selectedAppointmentId', 'step', 'selectedSpecialization', 'selectedDoctorIdToBook']);
+            }
         } else {
             session()->flash('error', 'عذراً، يبدو أن شخصاً آخر قام بحجز هذا الموعد للتو.');
             $this->selectedAppointmentId = null;
         }
-    }
-
-    public function notifyWhenAvailable()
-    {
-        if (!Auth::check()) {
-            return $this->redirect(route('login'));
-        }
-
-        $doctor = User::find($this->selectedDoctorIdToBook);
-
-        \App\Models\AvailabilityRequest::firstOrCreate([
-            'user_id' => auth()->id(),
-            'doctor_id' => $this->selectedDoctorIdToBook,
-            'hospital_id' => $doctor->hospital_id,
-            'is_notified' => false
-        ]);
-
-        session()->flash('success', 'تم تسجيل طلبك! سنقوم بإخطارك فور توفر أي موعد لهذا الطبيب.');
     }
 
     public function closeTicket()

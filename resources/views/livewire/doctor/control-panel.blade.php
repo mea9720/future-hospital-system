@@ -16,10 +16,13 @@
         </div>
         
         <div class="flex flex-wrap gap-3 items-center w-full md:w-auto">
-            {{-- زر عرض شاشة النداء --}}
-            <a href="{{ route('public.screen', auth()->id()) }}" target="_blank" class="flex-1 md:flex-none flex items-center justify-center gap-2 bg-slate-900 text-white px-6 py-4 rounded-2xl font-black text-xs hover:bg-slate-800 transition-all shadow-xl shadow-slate-200">
-                <span>عرض شاشة النداء العامة</span>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            <a href="{{ route('public.screen', auth()->id()) }}" target="_blank" class="flex-1 md:flex-none flex items-center justify-center gap-2 bg-slate-100 text-slate-600 px-6 py-4 rounded-2xl font-black text-xs hover:bg-slate-200 transition-all border border-slate-200">
+                <span>عرض شاشة النداء</span>
+            </a>
+
+            <a href="{{ route('doctor.procedures') }}" class="flex-1 md:flex-none flex items-center justify-center gap-2 bg-emerald-600 text-white px-6 py-4 rounded-2xl font-black text-xs hover:bg-emerald-700 transition-all shadow-xl shadow-emerald-100">
+                <span>إدارة خدمات العيادة</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37a1.724 1.724 0 002.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
             </a>
 
             <div class="bg-blue-50 p-4 rounded-2xl border border-blue-100 text-center min-w-[100px] flex-1">
@@ -82,11 +85,15 @@
         </div>
 
         <div class="lg:col-span-2 bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
-            <div class="p-6 border-b border-gray-50 flex justify-between items-center bg-gray-50/50">
+            <div class="p-6 border-b border-gray-50 flex flex-col sm:flex-row justify-between items-center bg-gray-50/50 gap-4">
                 <h3 class="font-bold text-gray-700 flex items-center gap-2">
-                    قائمة الانتظار القادمة
-                    <span class="bg-gray-200 text-gray-600 text-[10px] px-2 py-0.5 rounded-full">{{ count($waitingList) }} مريض</span>
+                    قائمة المرضى لليوم المختار
+                    <span class="bg-blue-600 text-white text-[10px] px-2 py-0.5 rounded-full">{{ count($waitingList) }} مريض</span>
                 </h3>
+                <div class="flex items-center gap-3 bg-white p-2 rounded-2xl border border-gray-100 shadow-sm">
+                    <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest">تاريخ العرض:</label>
+                    <input type="date" wire:model.live="viewDay" class="border-none focus:ring-0 text-sm font-black text-blue-600 p-0 cursor-pointer">
+                </div>
             </div>
             
             <div class="divide-y divide-gray-50 max-h-[600px] overflow-y-auto custom-scrollbar text-right">
@@ -103,25 +110,34 @@
                         <span class="text-[8px] font-black uppercase">متأخر</span>
                     @endif
                 </div>
-                <div class="text-right">
-                    <div class="font-bold text-gray-800 text-lg leading-tight flex items-center gap-2">
-                        {{ $patient->patient_name }}
-                        <span class="bg-blue-600 text-white text-[10px] px-2 py-0.5 rounded-full font-black">دور: {{ $patient->queue_number }}</span>
-                        @if($isLate)
-                            <span class="bg-red-600 text-white text-[9px] px-2 py-0.5 rounded-full font-black animate-pulse">تجاوز الوقت</span>
-                        @endif
-                    </div>
-                    <div class="text-xs text-gray-400 mt-1">هاتف: {{ $patient->patient_phone }}</div>
+            <div class="text-right">
+                <div class="font-bold text-gray-800 text-lg leading-tight flex items-center gap-2">
+                    {{ $patient->patient_name }}
+                    <span class="bg-blue-600 text-white text-[10px] px-2 py-0.5 rounded-full font-black">دور: {{ $patient->queue_number }}</span>
+                    @if($isLate && $isToday)
+                        <span class="bg-red-600 text-white text-[9px] px-2 py-0.5 rounded-full font-black animate-pulse">تجاوز الوقت</span>
+                    @endif
                 </div>
+                <div class="text-[10px] text-emerald-600 font-black mt-1 uppercase tracking-wide flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    إجراء: {{ $patient->dental_procedure ?? 'غير محدد' }} ({{ $patient->duration_minutes }}د)
+                </div>
+                <div class="text-xs text-gray-400 mt-1 italic">رقم الهاتف: {{ $patient->patient_phone }}</div>
             </div>
-            
-            <div class="w-full sm:w-auto">
-                {{-- استدعاء الدالة مع تمرير الـ ID --}}
+        </div>
+        
+        <div class="w-full sm:w-auto">
+            @if($isToday)
                 <button wire:click="startExamination({{ $patient->id }})" 
                     class="w-full sm:w-auto bg-blue-600 text-white px-6 py-2.5 rounded-xl text-sm font-bold hover:bg-blue-700 shadow-md transition-all active:scale-95">
                     استدعاء المريض
                 </button>
-            </div>
+            @else
+                <div class="px-6 py-2.5 bg-slate-50 border border-slate-100 rounded-xl text-slate-400 text-xs font-black italic">
+                    موعد قادم 📅
+                </div>
+            @endif
+        </div>
         </div>
     @empty
         <div class="p-20 text-center">

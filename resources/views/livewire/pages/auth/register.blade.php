@@ -20,13 +20,20 @@ new #[Layout('layouts.guest')] class extends Component
 
     public function register(): void
     {
+        $hospitalId = config('app.current_hospital_id');
+
         $rules = [
             'name' => ['required', 'string', 'max:255', 'min:3'],
             'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
         ];
 
         if ($this->registrationMethod === 'email') {
-            $rules['email'] = ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class, 'regex:/^.+@gmail\.com$/i'];
+            // التحقق من الإيميل ضمن العيادة الحالية فقط
+            $rules['email'] = [
+                'required', 'string', 'lowercase', 'email', 'max:255', 
+                'unique:users,email,NULL,id,hospital_id,' . ($hospitalId ?? 'NULL'),
+                'regex:/^.+@gmail\.com$/i'
+            ];
         } else {
             $rules['phone'] = ['required', 'string', 'regex:/^[0-9]{9}$/'];
         }
@@ -34,7 +41,7 @@ new #[Layout('layouts.guest')] class extends Component
         $this->validate($rules, [
             'name.required' => 'الاسم مطلوب.',
             'email.required' => 'البريد الإلكتروني مطلوب.',
-            'email.unique' => 'هذا البريد مسجل مسبقاً لدينا.',
+            'email.unique' => 'هذا البريد مسجل مسبقاً في هذه العيادة.',
             'email.regex' => 'عذراً، يجب تسجيل الحساب باستخدام بريد Gmail فقط.',
             'phone.required' => 'رقم الهاتف مطلوب.',
             'phone.regex' => 'رقم الهاتف يجب أن يتكون من 9 أرقام.',
@@ -46,13 +53,19 @@ new #[Layout('layouts.guest')] class extends Component
             'name' => $this->name,
             'password' => Hash::make($this->password),
             'role' => 'patient',
+            'hospital_id' => $hospitalId,
         ];
 
         $fullPhone = null;
         if ($this->registrationMethod === 'phone') {
             $fullPhone = '+963' . $this->phone;
-            if (User::where('phone', $fullPhone)->exists()) {
-                $this->addError('phone', 'رقم الهاتف مسجل مسبقاً.');
+            // التحقق من رقم الهاتف ضمن العيادة الحالية فقط
+            $phoneExists = User::where('phone', $fullPhone)
+                ->where('hospital_id', $hospitalId)
+                ->exists();
+
+            if ($phoneExists) {
+                $this->addError('phone', 'رقم الهاتف مسجل مسبقاً في هذه العيادة.');
                 return;
             }
             $userData['phone'] = $fullPhone;
@@ -66,6 +79,7 @@ new #[Layout('layouts.guest')] class extends Component
             'phone' => $fullPhone,
             'name' => $this->name,
             'email' => $this->registrationMethod === 'email' ? $this->email : null,
+            'hospital_id' => $hospitalId,
         ]);
 
         event(new Registered($user));

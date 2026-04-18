@@ -7,15 +7,42 @@
 
     <div class="py-12 max-w-5xl mx-auto">
         <div class="text-center mb-12">
-            <h1 class="text-3xl font-black text-gray-900 tracking-tight mb-2">اهلا بك في قسم الحجوزات </h1>
-            <p class="text-gray-500 max-w-md mx-auto italic">يرجى اتباع الخطوات البسيطة التالية لحجز موعدك مع الطبيب المختص.</p>
+            @if($isDentalClinic)
+                <div class="inline-block p-4 bg-emerald-50 rounded-3xl mb-4">
+                    <span class="text-4xl">🦷</span>
+                </div>
+                <h1 class="text-4xl font-black text-gray-900 tracking-tight mb-2">أهلاً بك في عيادة الأسنان التخصصية</h1>
+                <p class="text-gray-500 max-w-md mx-auto italic">يمكنك حجز موعد جلسة علاجك القادمة الآن بكل سهولة.</p>
+            @else
+                <h1 class="text-3xl font-black text-gray-900 tracking-tight mb-2">اهلا بك في قسم الحجوزات </h1>
+                <p class="text-gray-500 max-w-md mx-auto italic">يرجى اتباع الخطوات البسيطة التالية لحجز موعدك مع الطبيب المختص.</p>
+            @endif
         </div>
 
-    {{-- رسائل النظام --}}
+    {{-- إشعار طافٍ للنجاح (Floating Toast) --}}
     @if (session()->has('success'))
-        <div class="mb-10 p-5 bg-emerald-50 border-r-4 border-emerald-500 text-emerald-800 rounded-2xl flex items-center gap-4 animate-in fade-in slide-in-from-top-4">
-            <svg class="w-6 h-6 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <span class="font-bold">{{ session('success') }}</span>
+        <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 5000)" 
+            class="fixed top-10 left-1/2 -translate-x-1/2 z-[100] w-full max-w-md px-4 animate-in fade-in slide-in-from-top-10 duration-700">
+            <div class="bg-emerald-600 text-white p-6 rounded-[2rem] shadow-2xl shadow-emerald-200 border border-emerald-500/30 flex items-center gap-5 relative overflow-hidden group">
+                {{-- خلفية متحركة جمالية --}}
+                <div class="absolute -right-4 -top-4 w-16 h-16 bg-white/10 rounded-full group-hover:scale-150 transition-transform duration-1000"></div>
+                
+                {{-- أيقونة الجرس المتحرك --}}
+                <div class="w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center text-3xl animate-bounce">
+                    🔔
+                </div>
+                
+                <div class="flex-1">
+                    <h4 class="font-black text-lg leading-tight mb-1">تم تسجيل طلبك!</h4>
+                    <p class="text-emerald-50 text-xs font-bold italic leading-relaxed">
+                        {{ session('success') }}
+                    </p>
+                </div>
+
+                <button @click="show = false" class="text-white/60 hover:text-white transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
         </div>
     @endif
 
@@ -34,9 +61,11 @@
                 العودة للخطوة السابقة
             </button>
             <div class="flex gap-2 font-medium text-sm text-gray-400">
-                <span class="{{ $step >= 1 ? 'text-blue-600 font-bold' : '' }}">القسم</span> /
-                <span class="{{ $step >= 2 ? 'text-blue-600 font-bold' : '' }}">الطبيب</span> /
-                <span class="{{ $step == 3 ? 'text-blue-600 font-bold' : '' }}">الموعد</span>
+                @if(!$isDentalClinic)
+                    <span class="{{ $step >= 1 ? 'text-blue-600 font-bold' : '' }}">القسم</span> /
+                @endif
+                <span class="{{ $step >= 2 ? 'text-blue-600 font-bold' : '' }}"> الطبيب المختص </span> /
+                <span class="{{ $step == 3 ? 'text-blue-600 font-bold' : '' }}"> خانة الموعد </span>
             </div>
         </div>
     @endif
@@ -64,8 +93,10 @@
     {{-- الخطوة 2: اختيار الطبيب --}}
     @if($step === 2)
         <div class="text-center mb-8">
-            <h2 class="text-2xl font-bold text-gray-800 mb-2">أطباء قسم {{ $selectedSpecialization }}</h2>
-            <p class="text-gray-500">اختر الطبيب المناسب لاستعراض مواعيده</p>
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">
+                {{ $isDentalClinic ? 'اختر طبيب الأسنان' : 'أطباء قسم ' . $selectedSpecialization }}
+            </h2>
+            <p class="text-gray-500">اختر الطبيب المناسب لاستعراض مواعيده المتاحة</p>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             @forelse($doctors as $doc)
@@ -84,59 +115,92 @@
         </div>
     @endif
 
-    {{-- الخطوة 3: قائمة المواعيد --}}
+    {{-- الخطوة 3: اختيار الموعد (نظام ذكي للمخطط الزمني) --}}
     @if($step === 3)
-    <div class="space-y-10">
-        @forelse($availableAppointments as $date => $slots)
-            <div class="group" wire:key="date-group-{{ $date }}">
-                <div class="flex items-center gap-4 mb-6">
-                    <div class="bg-blue-600 text-white p-3 rounded-2xl shadow-lg shadow-blue-100">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                    </div>
-                    <div>
-                        <h3 class="text-xl font-bold text-gray-800">{{ \Carbon\Carbon::parse($date)->translatedFormat('l j F Y') }}</h3>
-                        <p class="text-sm text-blue-500 font-medium">المواعيد المتاحة</p>
-                    </div>
+    <div class="space-y-10 animate-in fade-in slide-in-from-bottom-6 duration-1000">
+        {{-- الترويسة الجديدة والمنسقة --}}
+        <div class="text-center space-y-4">
+            <h3 class="text-3xl font-black text-slate-900 leading-tight">متى تود زيارتنا؟</h3>
+            <p class="text-slate-400 font-bold italic text-sm">اختر يوماً من القائمة السريعة أو حدد تاريخاً مخصصاً لظهور المواعيد المفتوحة.</p>
+        </div>
+
+        {{-- شريط الأيام السريع - تصميم بريميوم --}}
+        <div class="bg-white p-6 rounded-[2.5rem] shadow-xl shadow-blue-50/50 border border-blue-50 overflow-x-auto custom-scrollbar">
+            <div class="flex items-center gap-4 min-w-max px-2 h-24">
+                @foreach($this->days as $day)
+                    <button 
+                        wire:click="$set('selectedDate', '{{ $day['full'] }}')"
+                        class="flex flex-col items-center justify-center min-w-[80px] h-20 rounded-2xl transition-all duration-300 gap-1
+                        {{ $selectedDate == $day['full'] 
+                            ? 'bg-blue-600 text-white shadow-lg shadow-blue-200 scale-105' 
+                            : 'bg-slate-50 text-slate-400 hover:bg-blue-50 hover:text-blue-600' 
+                        }}">
+                        <span class="text-[10px] font-black uppercase">{{ $day['day'] }}</span>
+                        <span class="text-xl font-black">{{ $day['num'] }}</span>
+                        <span class="text-[9px] font-bold">{{ $day['month'] }}</span>
+                    </button>
+                @endforeach
+
+                <div class="w-px h-12 bg-slate-100 mx-2"></div>
+
+                {{-- خانة التاريخ المخصص --}}
+                <div class="relative group">
+                    <input type="date" wire:model.live="selectedDate" min="{{ date('Y-m-d') }}" 
+                        class="w-40 bg-slate-50 border-transparent rounded-2xl py-4 pr-10 pl-4 font-black text-xs text-slate-600 focus:ring-4 focus:ring-blue-100 focus:bg-white transition-all outline-none cursor-pointer">
+                    <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300">📅</span>
                 </div>
+            </div>
+        </div>
 
-                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                    @foreach($slots as $slot)
+        @if($selectedDate)
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                @forelse($availableSlots as $slot)
+                    <div class="relative group">
                         <button 
-                            type="button"
-                            wire:key="appointment-{{ $slot->id }}"
-                            wire:click="selectAppointment({{ $slot->id }})"
-                            class="relative group/btn p-4 rounded-[2rem] border-2 transition-all duration-300 text-center overflow-hidden {{ $selectedAppointmentId == $slot->id ? 'border-blue-600 bg-blue-600 text-white shadow-xl scale-95' : 'border-gray-100 hover:border-blue-300 bg-white hover:bg-blue-50/50 text-gray-700' }}">
+                            wire:click="selectAppointment('{{ $slot['id'] }}')"
+                            class="w-full p-6 rounded-[2.5rem] border-2 transition-all duration-300 text-right flex flex-col gap-3 relative overflow-hidden
+                            {{ $selectedAppointmentId == $slot['id']
+                                ? 'bg-blue-600 border-blue-600 shadow-2xl shadow-blue-200 scale-95' 
+                                : 'bg-white border-blue-50 hover:border-blue-600 hover:shadow-xl hover:shadow-blue-100 cursor-pointer group-hover:-translate-y-2' 
+                            }}">
                             
-                            <span class="block font-black text-2xl tracking-tighter">
-                                {{ \Carbon\Carbon::parse($slot->appointment_time)->format('H:i') }}
-                            </span>
+                            <div class="flex justify-between items-center w-full">
+                                <span class="text-2xl font-black tracking-tighter {{ $selectedAppointmentId == $slot['id'] ? 'text-white' : 'text-slate-900' }}">
+                                    {{ $slot['time'] }}
+                                </span>
+                                <span class="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-xl text-[9px] font-black uppercase tracking-widest border border-emerald-100">مفتوح عام ✅</span>
+                            </div>
 
-                            @if($selectedAppointmentId == $slot->id)
+                            <div class="h-1.5 w-16 rounded-full {{ $selectedAppointmentId == $slot['id'] ? 'bg-white/40' : 'bg-blue-600' }} mt-2"></div>
+                            
+                            <p class="text-[10px] font-bold leading-relaxed {{ $selectedAppointmentId == $slot['id'] ? 'text-blue-50' : 'text-slate-400' }}">
+                                مدة الجلسة: {{ $slot['duration'] }} دقيقة
+                            </p>
+                            
+                            @if($selectedAppointmentId == $slot['id'])
                                 <div class="absolute top-2 left-2 animate-bounce">
-                                    <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg>
+                                    <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg>
                                 </div>
                             @endif
                         </button>
-                    @endforeach
-                </div>
+                    </div>
+                @empty
+                    <div class="col-span-full py-20 text-center bg-white rounded-[3rem] border-2 border-dashed border-blue-100">
+                        <div class="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-6 text-4xl shadow-inner italic">📅</div>
+                        <h4 class="text-2xl font-black text-slate-900 mb-2">لا توجد مواعيد عامة متاحة اليوم</h4>
+                        <p class="text-slate-500 font-bold mb-8">لم يقم الطبيب بفتح خانات حجز عامة لهذا التاريخ بعد.</p>
+                        <button wire:click="notifyWhenAvailable" class="px-8 py-4 bg-blue-600 text-white font-black rounded-2xl shadow-xl shadow-blue-200 hover:bg-blue-700 transition-all">أبلغني عند توفر موعد</button>
+                    </div>
+                @endforelse
             </div>
-        @empty
-            <div class="text-center py-24 bg-gray-50 rounded-[3rem] border-2 border-dashed border-gray-200">
-                <div class="bg-white w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 shadow-sm">
-                    <svg class="w-10 h-10 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                </div>
-                <h3 class="text-xl font-bold text-gray-400">نعتذر، لا توجد مواعيد متاحة للطبيب حالياً</h3>
-                <p class="text-gray-400 mt-2">يرجى المحاولة مرة أخرى لاحقاً</p>
-                
-                <div class="mt-8">
-                    <button wire:click="notifyWhenAvailable" class="px-6 py-3 bg-blue-600 text-white font-black rounded-2xl shadow-lg shadow-blue-100 hover:bg-blue-700 transition-all active:scale-95 flex items-center gap-2 mx-auto">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                        أبلغني عند توفر موعد
-                    </button>
-                    <p class="text-[10px] text-gray-400 mt-3 font-medium text-center">سنرسل لك تنبيهاً فور إلغاء أي موعد لهذا الطبيب</p>
-                </div>
-            </div>
-        @endforelse
+        @endif
+
+        <div class="flex justify-center pt-10">
+            <button wire:click="goBack" class="px-10 py-4 bg-slate-900 text-white font-black rounded-[2rem] hover:bg-blue-600 transition-all shadow-xl shadow-slate-200 flex items-center gap-3 group">
+                <svg class="w-5 h-5 group-hover:translate-x-[5px] transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                <span>العودة لاختيار طبيب آخر</span>
+            </button>
+        </div>
     </div>
     @endif
 

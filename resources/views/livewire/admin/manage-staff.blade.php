@@ -26,7 +26,7 @@
                     @if($role === 'doctor')
                     <div>
                         <label class="block text-sm font-medium text-slate-700 mb-1">تخصص الطبيب (القسم)</label>
-                        <select wire:model="specialization" class="w-full rounded-xl border-slate-200">
+                        <select wire:model.live="specialization" class="w-full rounded-xl border-slate-200">
                             <option value="">-- اختر القسم --</option>
                             <option value="العيادة العامة">العيادة العامة</option>
                             <option value="الأطفال">الأطفال</option>
@@ -36,9 +36,18 @@
                             <option value="العظمية">العظمية</option>
                             <option value="الداخلية">الداخلية</option>
                             <option value="الأذن والأنف والحنجرة">الأذن والأنف والحنجرة</option>
+                            <option value="أخرى">أخرى (إضافة تخصص جديد)</option>
                         </select>
                         @error('specialization') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                     </div>
+
+                    @if($is_custom)
+                    <div class="animate-in fade-in slide-in-from-top-2 duration-300">
+                        <label class="block text-sm font-medium text-slate-700 mb-1 font-bold text-indigo-600">اكتب التخصص الجديد</label>
+                        <input type="text" wire:model="custom_specialization" class="w-full rounded-xl border-indigo-300 focus:ring-indigo-500 bg-indigo-50" placeholder="مثال: قلبية، جلدية...">
+                        @error('custom_specialization') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                    </div>
+                    @endif
 
                     <div>
                         <label class="block text-sm font-medium text-slate-700 mb-1">سنوات الخبرة</label>

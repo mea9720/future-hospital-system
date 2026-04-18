@@ -13,47 +13,51 @@ use Illuminate\Support\Facades\DB;
 class ControlPanel extends Component
 {
     public $medical_notes = '';
+    public $viewDay;
+
+    public function mount()
+    {
+        $this->viewDay = Carbon::today()->format('Y-m-d');
+    }
 
     #[Layout('layouts.app')]
     public function render()
     {
-        $today = Carbon::today();
+        $selectedDate = Carbon::parse($this->viewDay);
         $doctorId = auth()->id();
 
-        // جلب الإحصائيات مع التركيز على المتبقي
+        // جلب الإحصائيات مع التركيز على المتبقي لليوم المختار
         $stats = [
-            // إجمالي من حضروا وحجزوا لليوم (waiting + in_progress + completed)
             'total_booked' => Appointment::where('doctor_id', $doctorId)
-                ->whereDate('appointment_time', $today)
+                ->whereDate('appointment_time', $selectedDate)
                 ->whereIn('status', ['waiting', 'in_progress', 'completed'])
                 ->count(),
 
-            // من تم إنهاء فحصهم
             'completed' => Appointment::where('doctor_id', $doctorId)
-                ->whereDate('appointment_time', $today)
+                ->whereDate('appointment_time', $selectedDate)
                 ->where('status', 'completed')
                 ->count(),
 
-            // العداد التنازلي: المرضى المتبقون (في الانتظار + الذي يتم فحصه الآن)
             'remaining' => Appointment::where('doctor_id', $doctorId)
-                ->whereDate('appointment_time', $today)
+                ->whereDate('appointment_time', $selectedDate)
                 ->whereIn('status', ['waiting', 'in_progress'])
                 ->count(),
         ];
 
         return view('livewire.doctor.control-panel', [
             'currentPatient' => Appointment::where('doctor_id', $doctorId)
-                ->whereDate('appointment_time', $today)
+                ->whereDate('appointment_time', $selectedDate)
                 ->where('status', 'in_progress')
                 ->first(),
 
             'waitingList' => Appointment::where('doctor_id', $doctorId)
-                ->whereDate('appointment_time', $today)
+                ->whereDate('appointment_time', $selectedDate)
                 ->where('status', 'waiting')
                 ->orderBy('appointment_time')
                 ->get(),
 
-            'stats' => $stats
+            'stats' => $stats,
+            'isToday' => $selectedDate->isToday()
         ]);
     }
 

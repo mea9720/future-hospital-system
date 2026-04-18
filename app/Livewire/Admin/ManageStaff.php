@@ -15,14 +15,28 @@ class ManageStaff extends Component
     public $role = 'doctor';
     public $doctor_id = null;
     public $specialization = '';
+    public $custom_specialization = '';
+    public $is_custom = false;
     public $experience_years = 0;
+
+    public function updatedSpecialization($value)
+    {
+        $this->is_custom = ($value === 'أخرى');
+        if (!$this->is_custom) {
+            $this->custom_specialization = '';
+        }
+    }
 
     #[Layout('layouts.app')]
     public function render()
     {
         return view('livewire.admin.manage-staff', [
-            'doctors' => User::where('role', 'doctor')->get(),
-            'nurses' => User::where('role', 'nurse')->with('doctor')->get(),
+            'doctors' => User::where('role', 'doctor')
+                ->where('hospital_id', auth()->user()->hospital_id)
+                ->get(),
+            'nurses' => User::where('role', 'nurse')
+                ->where('hospital_id', auth()->user()->hospital_id)
+                ->with('doctor')->get(),
         ]);
     }
 
@@ -40,11 +54,16 @@ class ManageStaff extends Component
         }
 
         if ($this->role === 'doctor') {
-            $rules['specialization'] = 'required|min:3';
+            $rules['specialization'] = 'required';
+            if ($this->is_custom) {
+                $rules['custom_specialization'] = 'required|min:3';
+            }
             $rules['experience_years'] = 'required|numeric|min:0';
         }
 
         $this->validate($rules);
+
+        $finalSpecialization = $this->is_custom ? $this->custom_specialization : $this->specialization;
 
         User::create([
             'name' => $this->name,
@@ -53,11 +72,11 @@ class ManageStaff extends Component
             'role' => $this->role,
             'doctor_id' => $this->role === 'nurse' ? $this->doctor_id : null,
             'hospital_id' => auth()->user()->hospital_id,
-            'specialization' => $this->role === 'doctor' ? $this->specialization : null,
+            'specialization' => $this->role === 'doctor' ? $finalSpecialization : null,
             'experience_years' => $this->role === 'doctor' ? $this->experience_years : 0,
         ]);
 
-        $this->reset(['name', 'email', 'password', 'doctor_id', 'specialization', 'experience_years']);
+        $this->reset(['name', 'email', 'password', 'doctor_id', 'specialization', 'custom_specialization', 'is_custom', 'experience_years']);
         session()->flash('success', 'تم إضافة الموظف بنجاح.');
     }
 

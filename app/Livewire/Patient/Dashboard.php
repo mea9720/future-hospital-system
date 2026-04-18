@@ -20,18 +20,33 @@ class Dashboard extends Component
         $patient = null;
 
         if (Auth::check()) {
-            $patient = Patient::where('phone', Auth::user()->phone)->first();
-            if ($patient) {
-                // سحب المواعيد مع التحقق من وجود تقييم مسبق
-                $query = $patient->appointments()
-                    ->with(['doctor', 'review'])
+            $userPhone = Auth::user()->phone;
+            
+            // جلب جميع ملفات المريض المرتبطة برقم هاتفه في كل المشافي
+            $patientIds = \App\Models\Patient::where('phone', $userPhone)->pluck('id');
+            
+            if ($patientIds->isNotEmpty()) {
+                // سحب المواعيد المرتبطة بهذه الملفات مع تصفيتها حسب العيادة الحالية فقط للعزل
+                $query = \App\Models\Appointment::whereIn('patient_id', $patientIds)
+                    ->with(['doctor', 'review', 'hospital'])
                     ->latest('appointment_time');
 
                 if (config('app.current_hospital_id')) {
                     $query->where('hospital_id', config('app.current_hospital_id'));
                 }
 
-                $appointments = $query->get();
+                $allAppointments = $query->get();
+                
+                // تقسيم المواعيد
+                $appointments = $allAppointments->whereIn('status', ['waiting', 'in_progress'])
+                    ->where('appointment_time', '>=', now()->startOfDay());
+                    
+                $pastAppointments = $allAppointments->whereIn('status', ['completed', 'cancelled'])
+                    ->merge($allAppointments->where('appointment_time', '<', now()->startOfDay()))
+                    ->unique('id')
+                    ->sortByDesc('appointment_time');
+                
+                $patient = true; // للعرض في الواجهة
             }
         }
 
@@ -43,6 +58,7 @@ class Dashboard extends Component
         return view('livewire.patient.dashboard', [
             'patient' => $patient,
             'appointments' => $appointments,
+            'pastAppointments' => $pastAppointments ?? collect(),
             'hospitals' => $hospitalsQuery->get(),
             'currentHospital' => config('app.current_hospital')
         ]);

@@ -8,6 +8,7 @@ class Hospital extends Model
 {
     protected $fillable = [
         'name',
+        'type',
         'domain',
         'address',
         'phone',

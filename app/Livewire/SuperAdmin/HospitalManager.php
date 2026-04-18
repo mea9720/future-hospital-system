@@ -18,10 +18,10 @@ class HospitalManager extends Component
     
     // Hospital Data
     public $hospitalId = null;
-    public $name, $address, $phone, $logo, $domain;
+    public $name, $type = 'hospital', $address, $phone, $logo, $domain;
     public $subscription_start_date, $subscription_end_date;
     
-    // Admin User Data (for new hospital)
+    // Admin/Doctor User Data (for new hospital/clinic)
     public $adminName, $adminEmail, $adminPhone, $adminPassword;
 
     // Domain Confirmation
@@ -62,9 +62,16 @@ class HospitalManager extends Component
     public function openModal()
     {
         $this->reset(['hospitalId', 'name', 'address', 'phone', 'logo', 'domain', 'subscription_start_date', 'subscription_end_date', 'adminName', 'adminEmail', 'adminPhone', 'adminPassword', 'originalDomain', 'confirmPassword', 'showDomainConfirmModal']);
+        $this->type = 'hospital'; // Default to hospital
         $this->subscription_start_date = now()->format('Y-m-d');
         $this->subscription_end_date = now()->addYear()->format('Y-m-d');
         $this->showModal = true;
+    }
+
+    public function openClinicModal()
+    {
+        $this->openModal();
+        $this->type = 'dental_clinic';
     }
 
     public function editHospital($id)
@@ -113,6 +120,7 @@ class HospitalManager extends Component
     {
         $data = [
             'name' => $this->name,
+            'type' => $this->type,
             'address' => $this->address,
             'phone' => $this->phone,
             'domain' => $this->domain,
@@ -127,20 +135,23 @@ class HospitalManager extends Component
         if ($this->hospitalId) {
             $hospital = Hospital::findOrFail($this->hospitalId);
             $hospital->update($data);
-            $message = 'تم تعديل المشفى بنجاح.';
+            $message = 'تم التعديل بنجاح.';
         } else {
             $hospital = Hospital::create($data);
 
-            // Create the Hospital Manager
+            // Determine role based on type
+            $role = ($this->type === 'hospital') ? 'admin' : 'doctor';
+
+            // Create the first user (Manager for hospital, Doctor for clinic)
             User::create([
                 'name' => $this->adminName,
                 'email' => $this->adminEmail,
                 'phone' => $this->adminPhone,
                 'password' => Hash::make($this->adminPassword),
-                'role' => 'admin',
+                'role' => $role,
                 'hospital_id' => $hospital->id,
             ]);
-            $message = 'تم إضافة المشفى ومدير النظام بنجاح.';
+            $message = 'تم الإضافة والتشغيل بنجاح.';
         }
 
         $this->showModal = false;

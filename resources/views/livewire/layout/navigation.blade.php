@@ -84,9 +84,15 @@ new class extends Component
                             <x-nav-link :href="route('doctor.manage-staff')" :active="request()->routeIs('doctor.manage-staff')" wire:navigate>
                                     {{ __('إدارة طاقم العمل') }}
                             </x-nav-link>
-                            <x-nav-link :href="route('doctor.schedule')" :active="request()->routeIs('doctor.schedule')" wire:navigate>
-                                      {{ __('جدولة المواعيد') }}
-                            </x-nav-link>
+                            @if(auth()->user()->hospital && auth()->user()->hospital->type === 'dental_clinic')
+                                <x-nav-link :href="route('doctor.dental-schedule')" :active="request()->routeIs('doctor.dental-schedule')" wire:navigate>
+                                        {{ __('جدولة مواعيد الأسنان 🦷') }}
+                                </x-nav-link>
+                            @else
+                                <x-nav-link :href="route('doctor.schedule')" :active="request()->routeIs('doctor.schedule')" wire:navigate>
+                                        {{ __('جدولة المواعيد') }}
+                                </x-nav-link>
+                            @endif
                             <x-nav-link :href="route('doctor.patients')" :active="request()->routeIs('doctor.patients')" wire:navigate>
                                  {{ __('سجل المرضى') }}
                             </x-nav-link>
@@ -107,9 +113,15 @@ new class extends Component
 
                         {{-- روابط الممرض فقط --}}
                         @if(auth()->user()->role === 'nurse')
-                            <x-nav-link :href="route('nurse.schedule')" :active="request()->routeIs('nurse.schedule')" wire:navigate>
-                                {{ __('إدارة المواعيد') }}
-                            </x-nav-link>
+                            @if(auth()->user()->hospital && auth()->user()->hospital->type === 'dental_clinic')
+                                <x-nav-link :href="route('nurse.dental-schedule')" :active="request()->routeIs('nurse.dental-schedule')" wire:navigate>
+                                    {{ __('مواعيد العيادة 🦷') }}
+                                </x-nav-link>
+                            @else
+                                <x-nav-link :href="route('nurse.schedule')" :active="request()->routeIs('nurse.schedule')" wire:navigate>
+                                    {{ __('إدارة المواعيد') }}
+                                </x-nav-link>
+                            @endif
                         @endif
                         
                         @if(auth()->user()->role === 'patient')

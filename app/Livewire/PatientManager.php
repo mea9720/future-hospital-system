@@ -30,7 +30,7 @@ class PatientManager extends Component
         }
 
         // تحديد هوية الطبيب (سواء كان المستخدم هو الطبيب نفسه أو ممرضة تتبع له)
-        $doctorId = auth()->id();
+        $doctorId = (auth()->user()->role === 'doctor') ? auth()->id() : auth()->user()->doctor_id;
 
         $this->selectedPatient = Patient::with(['appointments' => function($query) use ($doctorId) {
             $query->where('status', 'completed');
@@ -55,13 +55,12 @@ class PatientManager extends Component
     #[Layout('layouts.app')] 
     public function render()
     {
+        // تحديد هوية الطبيب المسؤول (إذا كان المستخدم ممرضة، نأخذ معرف الطبيب التابعة له)
+        $doctorId = (auth()->user()->role === 'doctor') ? auth()->id() : auth()->user()->doctor_id;
+
         $patients = Patient::query()
-            // إذا كان المستخدم دكتور، يرى فقط مرضاه الذين حجزوا عنده مسبقاً
-            ->when(auth()->user()->role === 'doctor', function($query) {
-                $query->whereHas('appointments', function($q) {
-                    $q->where('doctor_id', auth()->id());
-                });
-            })
+            // في العيادات والمشافي، نظهر المرضى التابعين لنفس المشفى
+            ->where('hospital_id', auth()->user()->hospital_id)
             ->when($this->search, function ($query) {
                 $query->where(function($q) {
                     $q->where('name', 'like', '%' . $this->search . '%')

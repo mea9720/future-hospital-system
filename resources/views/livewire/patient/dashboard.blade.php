@@ -34,7 +34,6 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
                 @foreach($hospitals as $hospital)
                     <div class="group relative bg-white rounded-[3.5rem] p-8 border border-slate-100 shadow-sm hover:shadow-2xl hover:border-blue-100 transition-all duration-500 overflow-hidden flex flex-col">
-                        {{-- تأثيرات خلفية فنية --}}
                         <div class="absolute -right-20 -top-20 w-64 h-64 bg-slate-50 rounded-full group-hover:bg-blue-50/50 transition-colors duration-700 -z-0"></div>
                         
                         <div class="relative z-10 flex flex-col h-full">
@@ -66,130 +65,121 @@
             </div>
         </div>
 
-        <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
-            <div>
-                <h3 class="text-3xl font-black text-gray-900">سجلك الطبي ومواعيدك</h3>
-                <p class="text-gray-500 mt-2">تابع مواعيدك القادمة واطلع على ملاحظات الطبيب وتفاصيل الفحص</p>
-            </div>
+        {{-- قسم المواعيد القادمة --}}
+        <div class="flex flex-col mb-12">
+            <h3 class="text-3xl font-black text-gray-900 flex items-center gap-3">
+                <span class="w-2 h-8 bg-blue-600 rounded-full"></span>
+                مواعيدك القادمة
+            </h3>
+            <p class="text-gray-500 mt-2">المواعيد التي تم حجزها وبانتظار موعد الزيارة.</p>
         </div>
 
-        @if(!$patient)
-            {{-- ... (保持原有的 layout) --}}
-            <div class="bg-yellow-50 border-r-4 border-yellow-400 p-6 rounded-2xl flex items-start gap-4">
-                <div class="text-yellow-500">
-                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                </div>
-                <div>
-                    <h4 class="font-bold text-yellow-800 text-lg">لا يوجد لديك سجل طبي بعد</h4>
-                    <p class="text-yellow-700 mt-1">بمجرد أن تقوم بحجز موعدك الأول، سيتم فتح سجل طبي خاص بك تلقائياً، وستتمكن من متابعة كل شيء من هنا.</p>
-                </div>
+        @if(!$patient || $appointments->isEmpty())
+            <div class="col-span-full py-12 bg-white rounded-[3rem] border-2 border-dashed border-slate-100 text-center mb-16">
+                <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">⚡</div>
+                <h4 class="font-bold text-slate-400">لا يوجد مواعيد قادمة حالياً</h4>
+                <p class="text-slate-300 text-sm mt-1">احجز موعدك الآن من قائمة العيادات المتاحة أعلاه.</p>
             </div>
         @else
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
-                @forelse($appointments as $appointment)
-                    <div class="group bg-white rounded-[3rem] shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 border border-slate-50 overflow-hidden relative flex flex-col h-full ring-1 ring-slate-100/50">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-20">
+                @foreach($appointments as $appointment)
+                    <div class="group bg-white rounded-[3rem] shadow-sm hover:shadow-2xl transition-all duration-500 border border-slate-100 p-8 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-blue-50/30 rounded-full -translate-y-1/2 translate-x-1/2 -z-0"></div>
                         
-                        {{-- خلفية جمالية علوية --}}
-                        <div class="absolute top-0 left-0 right-0 h-32 bg-gradient-to-br from-blue-50/50 to-indigo-50/30 -z-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
-
-                        {{-- حالة الموعد الذكية --}}
-                        @php
-                            $appointmentTime = \Carbon\Carbon::parse($appointment->appointment_time);
-                            $isPast = $appointmentTime->isPast();
-                            $isToday = $appointmentTime->isToday();
-                            $status = $appointment->status;
-                            
-                            $displayStatus = match($status) {
-                                'completed' => ['text' => 'تمت الزيارة', 'class' => 'bg-emerald-50 text-emerald-600 ring-emerald-100'],
-                                'in_progress' => ['text' => 'قيد الكشف الآن', 'class' => 'bg-blue-50 text-blue-600 ring-blue-100 animate-pulse'],
-                                'cancelled' => ['text' => 'ملغي', 'class' => 'bg-red-50 text-red-500 ring-red-100'],
-                                'waiting' => ($isPast ? 
-                                    ($isToday ? ['text' => 'بانتظار دورك', 'class' => 'bg-amber-50 text-amber-600 ring-amber-100 animate-bounce'] 
-                                               : ['text' => 'موعد سابق', 'class' => 'bg-slate-50 text-slate-400 ring-slate-100'])
-                                    : ['text' => 'موعد قادم', 'class' => 'bg-indigo-50 text-indigo-600 ring-indigo-100']),
-                                default => ['text' => 'متاح', 'class' => 'bg-gray-50 text-gray-500 ring-gray-100'],
-                            };
-                        @endphp
-                        
-                        <div class="relative z-10 p-8">
+                        <div class="relative z-10">
                             <div class="flex justify-between items-start mb-6">
-                                <div class="w-16 h-16 bg-gradient-to-br from-white to-slate-50 rounded-3xl flex items-center justify-center text-3xl shadow-sm border border-white ring-1 ring-slate-100">
-                                    🗓️
+                                <div class="px-4 py-1.5 bg-blue-50 text-blue-600 rounded-full text-[10px] font-black uppercase tracking-widest border border-blue-100">
+                                    {{ $appointment->status === 'in_progress' ? 'قيد الكشف الآن 🏥' : 'موعد قادم 🗓️' }}
                                 </div>
-                                <div class="px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider ring-1 shadow-sm {{ $displayStatus['class'] }}">
-                                    {{ $displayStatus['text'] }}
-                                </div>
+                                <span class="text-xs font-black text-slate-400 italic">#{{ $appointment->queue_number }}</span>
                             </div>
 
-                            <div class="space-y-1 mb-8">
-                                <h4 class="text-xl font-black text-slate-900 group-hover:text-blue-600 transition-colors">{{ \Carbon\Carbon::parse($appointment->appointment_time)->translatedFormat('l, d F') }}</h4>
-                                <div class="flex items-center gap-2 text-slate-400 font-bold text-sm italic">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                    {{ \Carbon\Carbon::parse($appointment->appointment_time)->format('h:i A') }}
-                                </div>
+                            <h4 class="text-xl font-black text-slate-900 mb-1">{{ \Carbon\Carbon::parse($appointment->appointment_time)->translatedFormat('l, d F') }}</h4>
+                            <div class="text-blue-600 font-black text-sm mb-6 flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                {{ \Carbon\Carbon::parse($appointment->appointment_time)->format('h:i A') }}
                             </div>
 
-                            <div class="bg-slate-50/50 rounded-[2rem] p-6 space-y-4 border border-white group-hover:bg-white group-hover:shadow-inner transition-all duration-500">
-                                {{-- معلومات الطبيب --}}
-                                <div class="flex items-center gap-4">
-                                    <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center text-sm font-black shadow-lg shadow-blue-100 italic">Dr</div>
-                                    <div>
-                                        <span class="text-[10px] text-slate-400 font-black uppercase tracking-tighter block mb-0.5">الطبيب المتابع</span>
-                                        <span class="text-sm font-black text-slate-700">{{ optional($appointment->doctor)->name ?? 'جاري التعيين...' }}</span>
-                                    </div>
+                            <div class="space-y-3 bg-slate-50 p-5 rounded-3xl border border-white">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 bg-white rounded-xl shadow-sm flex items-center justify-center text-sm">👨‍⚕️</div>
+                                    <span class="text-sm font-bold text-slate-700">{{ $appointment->doctor->name }}</span>
                                 </div>
-
-                                {{-- معلومات المشفى --}}
-                                <div class="flex items-center gap-4 pt-4 border-t border-slate-100">
-                                    <div class="w-10 h-10 rounded-xl bg-slate-200 text-slate-500 flex items-center justify-center text-lg">🏥</div>
-                                    <div>
-                                        <span class="text-[10px] text-slate-400 font-black uppercase tracking-tighter block mb-0.5">مكان الزيارة</span>
-                                        <span class="text-sm font-bold text-slate-600">{{ $appointment->hospital->name ?? 'مشفى المستقبل' }}</span>
+                                @if($appointment->dental_procedure)
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 bg-white rounded-xl shadow-sm flex items-center justify-center text-sm">🦷</div>
+                                        <span class="text-sm font-bold text-emerald-600">{{ $appointment->dental_procedure }}</span>
                                     </div>
+                                @endif
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 bg-white rounded-xl shadow-sm flex items-center justify-center text-sm">📍</div>
+                                    <span class="text-[11px] font-bold text-slate-400">{{ $appointment->hospital->name }}</span>
                                 </div>
                             </div>
-
-                            @if($appointment->medical_notes)
-                                <div class="mt-6 p-5 bg-blue-50/30 rounded-3xl border border-blue-100/50 group-hover:bg-blue-50/50 transition-colors">
-                                    <div class="flex items-center gap-2 mb-2">
-                                        <span class="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></span>
-                                        <span class="text-[10px] font-black text-blue-600 uppercase">تشخيص الطبيب</span>
-                                    </div>
-                                    <p class="text-xs text-slate-600 font-bold leading-relaxed line-clamp-3">{{ $appointment->medical_notes }}</p>
-                                </div>
-                            @endif
-
-                            {{-- قسم التقييم --}}
-                            @if($appointment->status === 'completed')
-                                <div class="mt-8">
-                                    @if(!$appointment->review)
-                                        <button wire:click="openRatingModal({{ $appointment->id }})" class="w-full py-4 bg-slate-900 text-white font-black rounded-2xl text-xs hover:bg-blue-600 transition-all shadow-xl shadow-slate-200 hover:shadow-blue-200 flex items-center justify-center gap-2">
-                                            <span>⭐</span>
-                                            <span>تقييم تجربة الكشف</span>
-                                        </button>
-                                    @else
-                                        <div class="flex items-center justify-center gap-1.5 py-4 bg-amber-50 rounded-2xl border border-amber-100">
-                                            @for($i=1; $i<=5; $i++)
-                                                <span class="text-sm {{ $i <= $appointment->review->rating ? 'text-amber-400' : 'text-slate-200' }}">★</span>
-                                            @endfor
-                                            <span class="text-[10px] font-black text-amber-700 mr-2 uppercase tracking-tighter">تم تقديم التقييم</span>
-                                        </div>
-                                    @endif
-                                </div>
-                            @endif
                         </div>
                     </div>
-                @empty
-                    <div class="col-span-full py-16 bg-white rounded-3xl border border-dashed border-gray-200 text-center">
-                        <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4 text-4xl">
-                            🗓️
-                        </div>
-                        <h4 class="font-bold text-xl text-gray-800">لا يوجد مواعيد سابقة</h4>
-                        <p class="text-gray-400 mt-2">ابدأ بحجز موعدك الأول ليتم عرض تفاصيله هنا</p>
-                    </div>
-                @endforelse
+                @endforeach
             </div>
         @endif
+
+        {{-- قسم السجل الطبي --}}
+        <div class="flex flex-col mb-12">
+            <h3 class="text-3xl font-black text-gray-900 flex items-center gap-3">
+                <span class="w-2 h-8 bg-emerald-500 rounded-full"></span>
+                السجل الطبي التاريخي
+            </h3>
+            <p class="text-gray-500 mt-2">مراجعة المواعيد السابقة وتفاصيل العلاجات التي تمت لكل زيارة.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            @forelse($pastAppointments as $appointment)
+                <div class="bg-slate-50/50 rounded-[3rem] p-8 border border-white shadow-sm hover:bg-white transition-all duration-500">
+                    <div class="flex justify-between items-start mb-6">
+                        <span class="px-3 py-1 bg-slate-200 text-slate-500 rounded-full text-[9px] font-black uppercase tracking-widest leading-none">زيارة منتهية ✅</span>
+                        <span class="text-[10px] font-bold text-slate-300">{{ \Carbon\Carbon::parse($appointment->appointment_time)->format('Y-m-d') }}</span>
+                    </div>
+
+                    <h4 class="text-lg font-black text-slate-800 mb-4">{{ $appointment->doctor->name }}</h4>
+                    
+                    @if($appointment->dental_procedure)
+                        <div class="mb-4 inline-block px-4 py-1.5 bg-emerald-50 text-emerald-600 rounded-2xl text-[11px] font-black border border-emerald-100">
+                            الإجراء: {{ $appointment->dental_procedure }}
+                        </div>
+                    @endif
+
+                    <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm mb-6">
+                        <div class="flex items-center gap-2 mb-3">
+                            <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">ملاحظات المعاينة:</span>
+                        </div>
+                        <p class="text-xs text-slate-600 font-bold leading-relaxed">
+                            {{ $appointment->medical_notes ?: 'لم يتم تسجيل ملاحظات طبية لهذه الجلسة.' }}
+                        </p>
+                    </div>
+
+                    {{-- قسم التقييم للمواعيد المنتهية --}}
+                    @if($appointment->status === 'completed')
+                        @if(!$appointment->review)
+                            <button wire:click="openRatingModal({{ $appointment->id }})" class="w-full py-4 bg-slate-900 text-white font-black rounded-2xl text-[10px] hover:bg-blue-600 transition-all flex items-center justify-center gap-2">
+                                ⭐ تقييم الخدمة
+                            </button>
+                        @else
+                            <div class="flex justify-center gap-1">
+                                @for($i=1; $i<=5; $i++)
+                                    <span class="text-xs {{ $i <= $appointment->review->rating ? 'text-amber-400' : 'text-slate-200' }}">★</span>
+                                @endfor
+                            </div>
+                        @endif
+                    @endif
+                </div>
+            @empty
+                <div class="col-span-full py-16 bg-white rounded-3xl border border-dashed border-gray-200 text-center">
+                    <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4 text-4xl italic">📚</div>
+                    <h4 class="font-bold text-xl text-gray-800">سجل طبي نظيف</h4>
+                    <p class="text-gray-400 mt-2">لا تتوفر سجلات طبية قديمة حالياً.</p>
+                </div>
+            @endforelse
+        </div>
 
         {{-- مودال التقييم --}}
         @if($selectedAppointmentId)
@@ -229,6 +219,6 @@
                     </div>
                 </div>
             </div>
-@endif
+        @endif
     </div>
 </div>
