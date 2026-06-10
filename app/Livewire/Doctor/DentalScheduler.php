@@ -26,6 +26,11 @@ class DentalScheduler extends Component
 
     public function mount()
     {
+        $user = auth()->user();
+        if (!$user->hospital || $user->hospital->type !== 'dental_clinic') {
+            abort(403, 'هذه الصفحة مخصصة لعيادات الأسنان فقط.');
+        }
+
         $this->selectedDate = now()->format('Y-m-d');
         $this->loadProcedures();
     }

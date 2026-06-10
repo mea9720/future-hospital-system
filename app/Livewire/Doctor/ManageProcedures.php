@@ -20,7 +20,12 @@ class ManageProcedures extends Component
 
     public function mount()
     {
-        $hospitalId = Auth::user()->hospital_id;
+        $user = Auth::user();
+        if (!$user->hospital || $user->hospital->type !== 'dental_clinic') {
+            abort(403, 'هذه الصفحة مخصصة لعيادات الأسنان فقط.');
+        }
+
+        $hospitalId = $user->hospital_id;
         
         // إذا لم يكن لديه أي إجراءات، نضيف الافتراضية
         if (DentalProcedure::where('hospital_id', $hospitalId)->count() === 0) {

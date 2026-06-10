@@ -29,8 +29,8 @@ class PasswordResetTest extends TestCase
         $user = User::factory()->create();
 
         Volt::test('pages.auth.forgot-password')
-            ->set('email', $user->email)
-            ->call('sendPasswordResetLink');
+            ->set('login', $user->email)
+            ->call('submitLogin');
 
         Notification::assertSentTo($user, ResetPassword::class);
     }
@@ -42,8 +42,8 @@ class PasswordResetTest extends TestCase
         $user = User::factory()->create();
 
         Volt::test('pages.auth.forgot-password')
-            ->set('email', $user->email)
-            ->call('sendPasswordResetLink');
+            ->set('login', $user->email)
+            ->call('submitLogin');
 
         Notification::assertSentTo($user, ResetPassword::class, function ($notification) {
             $response = $this->get('/reset-password/'.$notification->token);
@@ -63,8 +63,8 @@ class PasswordResetTest extends TestCase
         $user = User::factory()->create();
 
         Volt::test('pages.auth.forgot-password')
-            ->set('email', $user->email)
-            ->call('sendPasswordResetLink');
+            ->set('login', $user->email)
+            ->call('submitLogin');
 
         Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
             $component = Volt::test('pages.auth.reset-password', ['token' => $notification->token])
