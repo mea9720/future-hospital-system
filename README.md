@@ -1,59 +1,156 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# منصة الشفاء الموحدة (Unified Healing Portal)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+نظام ويب متكامل مبني بـ **Laravel** لإدارة شبكة المشافي والعيادات الطبية، وتنظيم الكوادر، وجدولة المواعيد، وتشغيل شاشات النداء، وتوفير بوابة حجز للمرضى عبر واجهات مخصصة لكل دور وظيفي.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## الأدوار والصلاحيات في النظام
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+* **المشرف العام (`SUPER_ADMIN`):** الإشراف العام على المنظومة، إضافة المشافي العامة والعيادات التخصصية، متابعة التراخيص، إدارة حسابات مدراء المنشآت، استعراض دليل الأطباء، ومعالجة تذاكر الدعم.
+* **مدير المنشأة (`ADMIN`):** إدارة المشفى أو العيادة التابعة له، متابعة إحصائيات الأداء اليومية والشهرية وتصدير تقارير `CSV`، إدارة الأطباء والكوادر، وتخصيص الهوية البصرية للمنشأة.
+* **الطبيب (`DOCTOR`):** إدارة جدول المواعيد اليومي وتوليد الفترات الزمنية، متابعة قائمة مراجعي اليوم واستدعاء المرضى، إدارة طاقم التمريض، الوصول إلى سجل المرضى، وتشغيل شاشة النداء الآلي.
+* **المريض (`PATIENT`):** إنشاء حساب والوصول إلى لوحة المريض، استعراض المشافي المتاحة، حجز المواعيد خطوة بخطوة (القسم، الطبيب، الموعد، وتأكيد الحجز)، ومتابعة المواعيد القادمة والسجل الطبي.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## أبرز المزايا
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+* **إدارة متعددة المنشآت:** دعم إدارة أكثر من مشفى وعيادة تخصصية ضمن منصة واحدة مع تتبع التراخيص السنوية وحالة النشاط.
+* **تخصيص الهوية البصرية (White-Label / Branding):** ضبط اسم المنشأة، الدومين المخصص، الألوان الأساسية والثانوية، نوع الخط العربي (`Cairo`)، الشعار، ونص التذييل مع معاينة فورية.
+* **جدولة المواعيد وشاشة النداء الآلي:** توليد مواعيد يومية تلقائياً حسب مدة الجلسة، تفريغ المواعيد الشاغرة عند الحاجة، وعرض قائمة الانتظار والنداء للمراجعين.
+* **رحلة حجز واضحة للمريض:** تدفق متدرج لاختيار المنشأة ثم القسم الطبي ثم الطبيب واليوم والوقت المتاح وصولاً إلى تأكيد الحجز النهائي.
+* **إحصائيات وتقارير:** مؤشرات أداء مباشرة للمنشآت والعيادات مع إمكانية تصدير التقارير بصيغة `CSV`.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+## معرض الصور والشرح التفصيلي
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### 1. البوابة العامة وتسجيل الدخول والحسابات
 
-### Premium Partners
+#### الواجهة الرئيسية وشبكة المنشآت
+تعرض المنشآت الطبية المعتمدة في الشبكة مع إمكانية التصفح والانتقال إلى العيادات أو تسجيل الدخول.
+![الواجهة الرئيسية](./docs/screenshots/1-home.png)
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+#### تسجيل الدخول الآمن
+صفحة الدخول الموحدة إلى المنصة مع خيار استعادة كلمة المرور ورابط إنشاء حساب مريض جديد.
+![تسجيل الدخول](./docs/screenshots/2-login.png)
 
-## Contributing
+#### إنشاء حساب جديد
+نموذج تسجيل المرضى عبر الهاتف (`+963`) أو البريد الإلكتروني.
+![إنشاء حساب جديد](./docs/screenshots/3-create-account.png)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+### 2. لوحة المشرف العام (`SUPER_ADMIN`)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+#### الإدارة العامة للمنظومة
+تستعرض إحصائيات المنشأة والمشافي والأطباء والمرضى، وتتيح إضافة مشفى عام أو عيادة تخصصية ومتابعة حالة الترخيص السنوي لكل منشأة.
+![لوحة المشرف العام](./docs/screenshots/4-super-admin-dashboard.png)
 
-## Security Vulnerabilities
+#### دليل الأطباء المنظم
+عرض الكوادر الطبية حسب المنشأة مع البحث بالاسم، توضيح التخصص وسنوات الخبرة، وإمكانية تعليق حساب الطبيب.
+![دليل الأطباء](./docs/screenshots/5-super-admin-doctors.png)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+#### إدارة حسابات المدراء
+التحكم في حسابات مدراء المشافي المرتبطين بكل منشأة وتفعيلها أو تعليقها أو حذفها.
+![إدارة حسابات المدراء](./docs/screenshots/6-super-admin-hospital-management-accounts.png)
 
-## License
+#### صندوق تذاكر الدعم
+إدارة طلبات ورسائل الدعم وتصنيفها حسب الحالة (جديد، قيد المعالجة، تمت المعالجة).
+![صندوق تذاكر الدعم](./docs/screenshots/7-super-admin-tickets.png)
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+---
+
+### 3. لوحة مدير المنشأة (`ADMIN`)
+
+#### إدارة المشفى المركزية
+تعرض ملخص أداء العيادات والحالات وساعات الذروة وتتيح تصدير التقارير اليومية والشهرية بصيغة `CSV`.
+![لوحة إدارة المشفى](./docs/screenshots/8-admin-dashboard.png)
+
+#### إدارة الموظفين (الأطباء والممرضين)
+إضافة كوادر طبية وتمريضية جديدة وتحديد الدور والتخصص والخبرة، مع إدارة القائمة الحالية.
+![إدارة الموظفين](./docs/screenshots/9-admin-manage-staff.png)
+
+#### تخصيص الهوية البصرية
+ضبط هوية العيادة أو المشفى (الاسم، الدومين، الألوان، الخط، الشعار، التذييل) مع معاينة مباشرة للتغييرات.
+![تخصيص الهوية البصرية](./docs/screenshots/10-admin-settings.png)
+
+---
+
+### 4. لوحة الطبيب وشاشة النداء (`DOCTOR`)
+
+#### لوحة تحكم العيادة
+متابعة حجوزات اليوم، المريض قيد الفحص حالياً، قائمة المرضى حسب التاريخ، والوصول السريع إلى شاشة النداء.
+![لوحة تحكم الطبيب](./docs/screenshots/11-doctor-dashboard.png)
+
+#### إدارة طاقم العمل
+إضافة حسابات الممرضين والممرضات ومتابعة قائمة المسجلين في النظام.
+![إدارة طاقم العمل](./docs/screenshots/12-doctor-manage-staff.png)
+
+#### جدولة المواعيد
+توليد فترات مواعيد جديدة بناءً على التاريخ ووقت البدء والانتهاء، حجز المواعيد، أو تفريغ المواعيد غير المحجوزة.
+![جدولة المواعيد](./docs/screenshots/13-doctor-schedule.png)
+
+#### سجل المرضى
+البحث عن المرضى بالاسم أو رقم الهاتف واستعراض ملفاتهم وتاريخ انضمامهم.
+![سجل المرضى](./docs/screenshots/14-doctor-patients.png)
+
+#### لوحة النداء الآلي
+شاشة عرض مخصصة لصالة الانتظار تعرض قائمة الانتظار وحالة المراجع الحالي والتنبيهات.
+![لوحة النداء الآلي](./docs/screenshots/15-doctor-screen.png)
+
+---
+
+### 5. رحلة حجز المواعيد للمريض (`PATIENT`)
+
+#### لوحة تحكم المريض
+تعرض المشافي المتاحة، المواعيد القادمة، والسجل الطبي التاريخي للمريض.
+![لوحة تحكم المريض](./docs/screenshots/16-patient-dashboard.png)
+
+#### اختيار القسم الطبي
+اختيار التخصص الطبي المطلوب لبدء حجز الموعد.
+![اختيار القسم الطبي](./docs/screenshots/17-patient-book-in-hostpital.png)
+
+#### اختيار الطبيب المختص
+استعراض الأطباء المتاحين في التخصص المختار مع تتبع خطوات الحجز.
+![اختيار الطبيب المختص](./docs/screenshots/18-patient-book-hostpital-select-specialty.png)
+
+#### اختيار التاريخ والوقت المتاح
+تحديد يوم الزيارة واستعراض الجلسات الزمنية المتاحة للحجز.
+![اختيار الموعد](./docs/screenshots/19-patient-book-hostpital-select-specialty-doctor-books.png)
+
+#### تأكيد بيانات المريض والحجز النهائي
+مراجعة بيانات المريض وتأكيد الحجز بشكل نهائي أو إلغائه.
+![تأكيد الحجز](./docs/screenshots/20-patient-appointment.png)
+
+---
+
+## التشغيل المحلي
+
+1. **استنساخ المستودع والدخول إلى مجلد المشروع:**
+   ```bash
+   git clone <رابط-المستودع>
+   cd future-hospital-system-main
+
+
+
+   تثبيت حزم PHP وحزم الواجهة الأمامية (إن وجدت):
+
+Bash
+composer install
+npm install
+إعداد ملف البيئة وتوليد مفتاح التطبيق:
+
+Bash
+cp .env.example .env
+php artisan key:generate
+إنشاء قاعدة البيانات وضبط بيانات الاتصال في .env، ثم تشغيل الترحيل وبذر المشرف العام:
+
+Bash
+php artisan migrate
+php artisan db:seed --class=SuperAdminSeeder
+تشغيل الخادم:
+
+Bash
+php artisan serve
+(وفي نافذة طرفية ثانية لتشغيل أصول الواجهة إن لزم: npm run dev).
