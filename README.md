@@ -146,11 +146,9 @@ cp .env.example .env
 php artisan key:generate
 إنشاء قاعدة البيانات وضبط بيانات الاتصال في .env، ثم تشغيل الترحيل وبذر المشرف العام:
 
-```bash
+
 php artisan migrate
 php artisan db:seed --class=SuperAdminSeeder
-تشغيل الخادم:
 
-```bash
 php artisan serve
 (وفي نافذة طرفية ثانية لتشغيل أصول الواجهة إن لزم: npm run dev).
