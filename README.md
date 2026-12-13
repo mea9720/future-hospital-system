@@ -69,7 +69,7 @@
 
 #### إدارة الموظفين (الأطباء والممرضين)
 إضافة كوادر طبية وتمريضية جديدة وتحديد الدور والتخصص والخبرة، مع إدارة القائمة الحالية.
-![إدارة الموظفين](./docs/screenshots/9-admin-manage-staff.png)
+![إدارة الموظفين](./docs/screenshots/9-admin-manage-staff-.png)
 
 #### تخصيص الهوية البصرية
 ضبط هوية العيادة أو المشفى (الاسم، الدومين، الألوان، الخط، الشعار، التذييل) مع معاينة مباشرة للتغييرات.
@@ -136,21 +136,21 @@
 
    تثبيت حزم PHP وحزم الواجهة الأمامية (إن وجدت):
 
-Bash
+```bash
 composer install
 npm install
 إعداد ملف البيئة وتوليد مفتاح التطبيق:
 
-Bash
+```bash
 cp .env.example .env
 php artisan key:generate
 إنشاء قاعدة البيانات وضبط بيانات الاتصال في .env، ثم تشغيل الترحيل وبذر المشرف العام:
 
-Bash
+```bash
 php artisan migrate
 php artisan db:seed --class=SuperAdminSeeder
 تشغيل الخادم:
 
-Bash
+```bash
 php artisan serve
 (وفي نافذة طرفية ثانية لتشغيل أصول الواجهة إن لزم: npm run dev).
